@@ -6,7 +6,7 @@ export default function App() {
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
 
   useEffect(() => {
-    getCampaigns().then((res) => setCampaigns(res.data ?? [])).catch(() => {});
+    getCampaigns().then((res) => setCampaigns(res.campaigns ?? [])).catch(() => {});
   }, []);
 
   return (

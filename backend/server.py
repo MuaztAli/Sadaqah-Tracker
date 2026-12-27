@@ -28,7 +28,7 @@ def ensure_default_admin():
         if exists == 0:
             conn.execute(
                 "INSERT INTO admins (name, email, password_hash, role) VALUES (?, ?, ?, ?)",
-                ("Group 4 Committee", "admin@sadaqah.ju", hash_password("group4demo"), "admin"),
+                ("Group 4 Committee", "admin@sadaqah.ju", hash_password("group4demo"), "committee"),
             )
             conn.commit()
     finally:
@@ -69,20 +69,23 @@ class SadaqahHandler(BaseHTTPRequestHandler):
         path = parsed.path
         qs = parse_qs(parsed.query)
 
-        # Serve uploaded receipt images for admin review
+        # Protected receipt image route (requires admin Bearer token)
         if path.startswith("/uploads/receipts/"):
+            if not self._is_admin():
+                return self._error(401, "UNAUTHORIZED", "Missing or invalid admin token.")
             filename = os.path.basename(path)
             filepath = os.path.join(RECEIPTS_DIR, filename)
             if not os.path.isfile(filepath):
                 return self._error(404, "NOT_FOUND", "Receipt file not found.")
             ext = os.path.splitext(filename)[1].lower()
-            ctype = "image/png" if ext == ".png" else "image/jpeg"
+            ctype = "image/png" if ext == ".png" else ("image/webp" if ext == ".webp" else "image/jpeg")
             with open(filepath, "rb") as f:
                 data = f.read()
             self.send_response(200)
             self.send_header("Content-Type", ctype)
             self.send_header("Content-Length", str(len(data)))
             self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Access-Control-Allow-Headers", "Authorization")
             self.end_headers()
             self.wfile.write(data)
             return
@@ -92,7 +95,7 @@ class SadaqahHandler(BaseHTTPRequestHandler):
             conn = get_conn()
             try:
                 rows = conn.execute("SELECT * FROM campaigns ORDER BY id DESC").fetchall()
-                data = [
+                campaigns = [
                     {
                         "id": r["id"],
                         "title": r["title"],
@@ -106,7 +109,9 @@ class SadaqahHandler(BaseHTTPRequestHandler):
                     }
                     for r in rows
                 ]
-                return self._send_json(200, {"data": data})
+                return self._send_json(200, {"campaigns": campaigns})
+            except Exception:
+                return self._error(500, "SERVER_ERROR", "Failed to load campaigns.")
             finally:
                 conn.close()
 
@@ -136,23 +141,29 @@ class SadaqahHandler(BaseHTTPRequestHandler):
             finally:
                 conn.close()
 
-        # GET /api/admin/pledges?status=pending
+        # GET /api/admin/pledges?status=pending (oldest first, includes campaign_status)
         if path == "/api/admin/pledges":
             if not self._is_admin():
                 return self._error(401, "UNAUTHORIZED", "Missing or invalid admin token.")
-            status_filter = qs.get("status", [None])[0]
+            status_filter = qs.get("status", ["pending"])[0]
+            if status_filter != "pending":
+                return self._error(400, "VALIDATION_ERROR", "status must be 'pending'.")
             conn = get_conn()
             try:
-                if status_filter in ("pending", "approved", "rejected"):
-                    rows = conn.execute(
-                        "SELECT * FROM pledges WHERE status = ? ORDER BY id DESC", (status_filter,)
-                    ).fetchall()
-                else:
-                    rows = conn.execute("SELECT * FROM pledges ORDER BY id DESC").fetchall()
-                data = [
+                rows = conn.execute(
+                    """
+                    SELECT p.*, c.status AS campaign_status
+                    FROM pledges p
+                    JOIN campaigns c ON c.id = p.campaign_id
+                    WHERE p.status = 'pending'
+                    ORDER BY p.id ASC
+                    """
+                ).fetchall()
+                pledges = [
                     {
                         "id": r["id"],
                         "campaign_id": r["campaign_id"],
+                        "campaign_status": r["campaign_status"],
                         "amount": r["amount"],
                         "reference_number": r["reference_number"],
                         "receipt_url": r["receipt_url"],
@@ -162,7 +173,7 @@ class SadaqahHandler(BaseHTTPRequestHandler):
                     }
                     for r in rows
                 ]
-                return self._send_json(200, {"data": data})
+                return self._send_json(200, {"pledges": pledges})
             finally:
                 conn.close()
 
@@ -179,18 +190,20 @@ class SadaqahHandler(BaseHTTPRequestHandler):
                 return self._error(400, "VALIDATION_ERROR", "Invalid JSON body.")
             email = str(body.get("email", "")).strip().lower()
             password = str(body.get("password", ""))
+            if not email or not password:
+                return self._error(400, "VALIDATION_ERROR", "Email and password are required.")
             conn = get_conn()
             try:
                 admin = conn.execute(
                     "SELECT id, name, email, role, password_hash FROM admins WHERE lower(email) = ?", (email,)
                 ).fetchone()
                 if not admin or admin["password_hash"] != hash_password(password):
-                    return self._error(401, "UNAUTHORIZED", "Invalid email or password.")
+                    return self._error(401, "INVALID_CREDENTIALS", "Invalid email or password.")
                 return self._send_json(
                     200,
                     {
                         "token": ADMIN_TOKEN,
-                        "admin": {"id": admin["id"], "name": admin["name"], "email": admin["email"], "role": admin["role"]},
+                        "admin": {"id": admin["id"], "name": admin["name"], "role": admin["role"]},
                     },
                 )
             finally:
@@ -205,11 +218,13 @@ class SadaqahHandler(BaseHTTPRequestHandler):
             except Exception:
                 return self._error(400, "VALIDATION_ERROR", "Invalid JSON body.")
             title = str(body.get("title", "")).strip()
-            category = str(body.get("category", "general")).strip()
+            category = str(body.get("category", "")).strip()
             target_amount = body.get("target_amount")
             proof_image_url = body.get("proof_image_url")
-            if not title or not isinstance(target_amount, int) or target_amount <= 0:
-                return self._error(400, "VALIDATION_ERROR", "title and positive whole number target_amount are required.")
+            if not title or not category or not isinstance(target_amount, int) or target_amount <= 0:
+                return self._error(
+                    400, "VALIDATION_ERROR", "title, category, and positive whole number target_amount are required."
+                )
             now = datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
             conn = get_conn()
             try:
@@ -238,53 +253,44 @@ class SadaqahHandler(BaseHTTPRequestHandler):
             finally:
                 conn.close()
 
-        # POST /api/campaigns/{id}/pledges (supports multipart/form-data and JSON)
+        # POST /api/campaigns/{id}/pledges (multipart/form-data required, receipt required)
         m = re.match(r"^/api/campaigns/(\d+)/pledges$", path)
         if m:
             cid = int(m.group(1))
             ctype = self.headers.get("Content-Type", "")
-            receipt_url = ""
-            is_anonymous = 1
+            if "multipart/form-data" not in ctype:
+                return self._error(400, "VALIDATION_ERROR", "Request must use multipart/form-data with a receipt image.")
 
-            if "multipart/form-data" in ctype:
-                form = cgi.FieldStorage(
-                    fp=self.rfile,
-                    headers=self.headers,
-                    environ={"REQUEST_METHOD": "POST", "CONTENT_TYPE": ctype},
-                )
-                try:
-                    amount = int(form.getvalue("amount", "0"))
-                except ValueError:
-                    return self._error(400, "VALIDATION_ERROR", "amount must be a whole number above 0.")
-                ref = normalize_reference(str(form.getvalue("reference_number", "")))
-                anon_val = str(form.getvalue("is_anonymous", "true")).lower()
-                is_anonymous = 0 if anon_val in ("false", "0", "no") else 1
+            form = cgi.FieldStorage(
+                fp=self.rfile,
+                headers=self.headers,
+                environ={"REQUEST_METHOD": "POST", "CONTENT_TYPE": ctype},
+            )
+            try:
+                amount = int(form.getvalue("amount", "0"))
+            except ValueError:
+                return self._error(400, "VALIDATION_ERROR", "amount must be a whole number above 0.")
+            ref = normalize_reference(str(form.getvalue("reference_number", "")))
+            anon_val = str(form.getvalue("is_anonymous", "true")).lower()
+            is_anonymous = 0 if anon_val in ("false", "0", "no") else 1
 
-                if "receipt" in form and form["receipt"].filename:
-                    file_item = form["receipt"]
-                    ext = os.path.splitext(file_item.filename)[1].lower() or ".jpg"
-                    if ext not in (".jpg", ".jpeg", ".png", ".webp"):
-                        return self._error(400, "VALIDATION_ERROR", "receipt must be an image file (.jpg, .png, .webp).")
-                    saved_name = f"{uuid.uuid4().hex}{ext}"
-                    with open(os.path.join(RECEIPTS_DIR, saved_name), "wb") as out:
-                        out.write(file_item.file.read())
-                    receipt_url = f"/uploads/receipts/{saved_name}"
-            else:
-                try:
-                    body = self._read_json()
-                except Exception:
-                    return self._error(400, "VALIDATION_ERROR", "Invalid request body.")
-                amount = body.get("amount")
-                ref = normalize_reference(str(body.get("reference_number", "")))
-                receipt_url = str(body.get("receipt_url", "")).strip()
-                is_anonymous = 1 if body.get("is_anonymous", True) else 0
-
-            if not isinstance(amount, int) or amount <= 0:
+            if amount <= 0:
                 return self._error(400, "VALIDATION_ERROR", "amount must be a whole number above 0.")
             if not ref.startswith("FT"):
                 return self._error(400, "VALIDATION_ERROR", "reference_number must start with FT.")
-            if not receipt_url:
-                return self._error(400, "VALIDATION_ERROR", "receipt is required.")
+
+            if "receipt" not in form or not getattr(form["receipt"], "filename", None):
+                return self._error(400, "VALIDATION_ERROR", "receipt image file is required.")
+
+            file_item = form["receipt"]
+            ext = os.path.splitext(file_item.filename)[1].lower()
+            if ext not in (".jpg", ".jpeg", ".png", ".webp"):
+                return self._error(400, "VALIDATION_ERROR", "receipt must be an image file (.jpg, .png, .webp).")
+
+            saved_name = f"{uuid.uuid4().hex}{ext}"
+            with open(os.path.join(RECEIPTS_DIR, saved_name), "wb") as out:
+                out.write(file_item.file.read())
+            receipt_url = f"/uploads/receipts/{saved_name}"
 
             conn = get_conn()
             try:
@@ -294,6 +300,7 @@ class SadaqahHandler(BaseHTTPRequestHandler):
                 if campaign["status"] != "open":
                     return self._error(409, "CAMPAIGN_LOCKED", "This campaign has reached its goal.")
 
+                # Checks all pledges (including rejected) so FT... numbers cannot be reused
                 dup = conn.execute("SELECT id FROM pledges WHERE reference_number = ?", (ref,)).fetchone()
                 if dup:
                     return self._error(409, "DUPLICATE_REFERENCE", "The FT... number was already used.")
