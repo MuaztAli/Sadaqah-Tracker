@@ -20,9 +20,13 @@ A lightweight, non-custodial tracking and verification web app built for **Shiâ€
 - `admins` (`id`, `name`, `email`, `password_hash`, `role`)
 
 ## Local Workflow
-1. Pull latest changes from `main`.
-2. Create or switch to your feature branch (listed above).
-3. Commit and push your changes, then open a Pull Request into `main`.
+We use **`Staging`** as our active integration branch so `main` stays stable and demo-ready.
+
+1. Pull latest changes from **`Staging`**:
+   `git checkout Staging && git pull origin Staging`
+2. Create or switch to your feature branch from **`Staging`** (listed above).
+3. Commit and push your changes, then open a Pull Request into **`Staging`**.
+4. Once all features are tested and ready for the live demo, merge **`Staging` â†’ `main`**.
 
 ## Documentation
 - [Read Proposal (Markdown)](docs/proposal.md)
