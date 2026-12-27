@@ -23,3 +23,9 @@ A lightweight, non-custodial tracking and verification web app built for **Shiâ€
 1. Pull latest changes from `main`.
 2. Create or switch to your feature branch (listed above).
 3. Commit and push your changes, then open a Pull Request into `main`.
+
+## Documentation
+- [Read Proposal (Markdown)](docs/proposal.md)
+- [Download Proposal PDF](https://github.com/MuaztAli/Sadaqah-Tracker/raw/Staging/docs/proposal.pdf)
+- [System Architecture](docs/architecture.md)
+- [Git Workflow & Team Roles](docs/git-workflow.md)
