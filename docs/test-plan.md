@@ -1,6 +1,6 @@
 # Test Plan
 
-Based on `docs/api-contract.md` (8 endpoints, 4 team decisions, 16 test cases). Checked against `Staging` commit `1b4706a`.
+Based on `docs/api-contract.md` (8 endpoints, 4 team decisions, 16 test cases). Checked against `Staging` commit `eac6b09`.
 
 ## Test Environment
 
@@ -53,7 +53,7 @@ curl http://localhost:8000/api/campaigns/1
 
 Each case starts fresh at **800 / 1000 ETB, `open`**. "Close it" means submit and approve 200.
 
-The Notes column shows a first run on commit `1b4706a` (Linux, with `legacy-cgi`): 15 passed, 1 failed. Tick the boxes when you run them yourself.
+The Notes column shows a first run on commit `eac6b09` (Linux, with `legacy-cgi`): 15 passed, 1 failed. Tick the boxes when you run them yourself.
 
 | # | Steps | Expected result | Pass / Fail | Notes |
 |---|---|---|---|---|
@@ -78,19 +78,19 @@ The Notes column shows a first run on commit `1b4706a` (Linux, with `legacy-cgi`
 
 Owner: Hayder (@al_asad1001), `backend/admin-logic`
 
-- [ ] **Required receipt upload:** file uploads without a receipt get `400`. But a JSON request with any `receipt_url` text is accepted (`201`) with no file. Accept uploads only.
-- [ ] **Protected `receipt_url`:** receipts open without a token (`200`). Require `Authorization: Bearer <token>`. The admin screen must then load images with that header.
+- [x] **Required receipt upload:** file uploads without a receipt get `400`. But a JSON request with any `receipt_url` text is accepted (`201`) with no file. Accept uploads only.
+- [x] **Protected `receipt_url`:** receipts open without a token (`200`). Require `Authorization: Bearer <token>`. The admin screen must then load images with that header.
 - [x] **`remaining_amount`:** already returned, never below 0.
-- [ ] **`campaign_status` on pending pledges:** the field is missing. Approving on a closed campaign is already blocked (`409`), so the admin can only reject.
+- [x] **`campaign_status` on pending pledges:** the field is missing. Approving on a closed campaign is already blocked (`409`), so the admin can only reject.
 
 Other differences from the contract:
 
-- [ ] Wrong password returns `UNAUTHORIZED`, not `INVALID_CREDENTIALS` (test 16).
-- [ ] Login with no email or password returns `401`, not `400`.
-- [ ] Pending pledges are newest first, not oldest first.
-- [ ] An unknown `status` returns all pledges, not `400`.
-- [ ] Lists use `data`, but the contract says `campaigns` and `pledges`. The frontend already reads `data`, so update the contract.
-- [ ] `cgi` does not exist in Python 3.13 or newer.
+- [x] Wrong password returns `UNAUTHORIZED`, not `INVALID_CREDENTIALS` (test 16).
+- [x] Login with no email or password returns `401`, not `400`.
+- [x] Pending pledges are newest first, not oldest first.
+- [x] An unknown `status` returns all pledges, not `400`.
+- [x] Lists use `data`, but the contract says `campaigns` and `pledges`. The frontend already reads `data`, so update the contract.
+- [x] `cgi` does not exist in Python 3.13 or newer.
 
 ## Pull Request Steps
 

@@ -1,4 +1,5 @@
-import cgi
+from email.parser import BytesParser
+from email.policy import default as email_default
 import hashlib
 import json
 import os
@@ -261,17 +262,32 @@ class SadaqahHandler(BaseHTTPRequestHandler):
             if "multipart/form-data" not in ctype:
                 return self._error(400, "VALIDATION_ERROR", "Request must use multipart/form-data with a receipt image.")
 
-            form = cgi.FieldStorage(
-                fp=self.rfile,
-                headers=self.headers,
-                environ={"REQUEST_METHOD": "POST", "CONTENT_TYPE": ctype},
+            content_length = int(self.headers.get("Content-Length", "0"))
+            raw_body = self.rfile.read(content_length)
+            msg = BytesParser(policy=email_default).parsebytes(
+                f"Content-Type: {ctype}\r\nMIME-Version: 1.0\r\n\r\n".encode("utf-8") + raw_body
             )
+            fields = {}
+            receipt_filename = None
+            receipt_bytes = None
+            for part in msg.iter_parts():
+                cd = part.get("Content-Disposition", "")
+                if "form-data" not in cd:
+                    continue
+                name = part.get_param("name", header="Content-Disposition")
+                filename = part.get_filename()
+                if name == "receipt" and filename:
+                    receipt_filename = filename
+                    receipt_bytes = part.get_payload(decode=True)
+                elif name:
+                    fields[name] = part.get_content()
+
             try:
-                amount = int(form.getvalue("amount", "0"))
+                amount = int(fields.get("amount", "0"))
             except ValueError:
                 return self._error(400, "VALIDATION_ERROR", "amount must be a whole number above 0.")
-            ref = normalize_reference(str(form.getvalue("reference_number", "")))
-            anon_val = str(form.getvalue("is_anonymous", "true")).lower()
+            ref = normalize_reference(str(fields.get("reference_number", "")))
+            anon_val = str(fields.get("is_anonymous", "true")).lower()
             is_anonymous = 0 if anon_val in ("false", "0", "no") else 1
 
             if amount <= 0:
@@ -279,17 +295,16 @@ class SadaqahHandler(BaseHTTPRequestHandler):
             if not ref.startswith("FT"):
                 return self._error(400, "VALIDATION_ERROR", "reference_number must start with FT.")
 
-            if "receipt" not in form or not getattr(form["receipt"], "filename", None):
+            if not receipt_filename or receipt_bytes is None:
                 return self._error(400, "VALIDATION_ERROR", "receipt image file is required.")
 
-            file_item = form["receipt"]
-            ext = os.path.splitext(file_item.filename)[1].lower()
+            ext = os.path.splitext(receipt_filename)[1].lower()
             if ext not in (".jpg", ".jpeg", ".png", ".webp"):
                 return self._error(400, "VALIDATION_ERROR", "receipt must be an image file (.jpg, .png, .webp).")
 
             saved_name = f"{uuid.uuid4().hex}{ext}"
             with open(os.path.join(RECEIPTS_DIR, saved_name), "wb") as out:
-                out.write(file_item.file.read())
+                out.write(receipt_bytes)
             receipt_url = f"/uploads/receipts/{saved_name}"
 
             conn = get_conn()
