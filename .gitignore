@@ -160,3 +160,4 @@ vite.config.ts.timestamp-*
 backend/sadaqah.db
 backend/uploads/*
 !backend/uploads/.gitkeep
+backend/__pycache__/
