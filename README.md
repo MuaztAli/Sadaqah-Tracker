@@ -1,35 +1,29 @@
-# Transparent Campus Sadaqah & Emergency Aid Tracker
+# Sadaqah-Tracker (Group 4) — Shiera Hack 3.0
 
-A lightweight, non-custodial tracking and verification web app built for **Shi’era Tech-Show & Hackathon 3.0 (Group 4)**. It works alongside CBE Mobile and telebirr to add live transparency, receipt verification, recipient privacy, and automatic 100% campaign closing.
+Transparent charity & pledge tracking with receipt verification, automatic goal closure, and redacted delivery proof.
 
-## Project Structure
-- `frontend/` — Student Donor portal & Admin Verification UI (React + TypeScript + Vite)
-- `backend/` — REST API, database schema, duplicate `FT...` reference checks & 100% auto-close logic
-- `docs/` — Architecture blueprint, API contract, proposal PDF & demo guide
+## Live Demo
+- Frontend: https://YOUR-FRONTEND-URL
+- Backend API: https://YOUR-RENDER-BACKEND-URL
+- Demo Admin Credentials: admin@sadaqah.ju / group4demo
 
-## Team Roles (Group 4)
-- **Remedan Wayu** — Architecture, Testing & Demo (`docs/architecture`)
-- **Muaz Tahir** — Backend & Database (`backend/core-api`)
-- **Abubekr Yasin** — Frontend & Pitch (`frontend/donor-portal`)
-- **Hayder Abajebel** — API Integration & Admin Logic (`backend/admin-logic`)
-- **Mirgan Usman** — UI Support & Admin Verification (`frontend/admin-ui`)
+## Key Features
+- Dual-View Architecture: Separate Donor Portal and Admin Verification Dashboard.
+- Receipt Verification Flow: Donors submit pledges with transaction references and receipt uploads; admins review oldest-first pending pledges.
+- Automatic Goal Closure: Once a campaign hits 100% and is marked Delivered, new pledges are automatically disabled.
+- Redacted Delivery Proof: Verified campaigns link directly to redacted proof documents for donor trust.
+- Secured Admin Auth: Protected by an ADMIN_SECRET_TOKEN environment variable.
 
-## Core Database Tables
-- `campaigns` (`id`, `title`, `category`, `target_amount`, `verified_amount`, `status`, `proof_image_url`, `created_at`)
-- `pledges` (`id`, `campaign_id`, `amount`, `reference_number` UNIQUE, `receipt_url`, `is_anonymous`, `status`, `created_at`)
-- `admins` (`id`, `name`, `email`, `password_hash`, `role`)
+## Run Locally
+### Backend (Python + SQLite)
+python3 backend/server.py
 
-## Local Workflow
-We use **`Staging`** as our active integration branch so `main` stays stable and demo-ready.
+### Frontend (React + Vite)
+cd frontend && npm install && npm run dev
 
-1. Pull latest changes from **`Staging`**:
-   `git checkout Staging && git pull origin Staging`
-2. Create or switch to your feature branch from **`Staging`** (listed above).
-3. Commit and push your changes, then open a Pull Request into **`Staging`**.
-4. Once all features are tested and ready for the live demo, merge **`Staging` → `main`**.
-
-## Documentation
-- [Read Proposal (Markdown)](docs/proposal.md)
-- [Download Proposal PDF](https://github.com/MuaztAli/Sadaqah-Tracker/raw/Staging/docs/proposal.pdf)
-- [System Architecture](docs/architecture.md)
-- [Git Workflow & Team Roles](docs/git-workflow.md)
+## Group 4 Team
+- Muaz Tahir Aliyi — Team Lead & Integration
+- Hayder — Security & Auth (ADMIN_SECRET_TOKEN)
+- Abubaker — UI/UX Polish
+- Mirgan — Backend / Support
+- Remedan — Backend / Admin Verification
