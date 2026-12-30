@@ -17,6 +17,7 @@ export function PledgeForm({ campaign, onSuccess }: PledgeFormProps) {
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   const isOpen = campaign.status === "open";
+  const isDelivered = campaign.status === "delivered";
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -80,62 +81,116 @@ export function PledgeForm({ campaign, onSuccess }: PledgeFormProps) {
     }
   }
 
+  const labelStyle: React.CSSProperties = {
+    display: "block",
+    marginBottom: "6px",
+    fontSize: "0.875rem",
+    fontWeight: 500,
+    color: "#374151",
+  };
+
+  const inputStyle: React.CSSProperties = {
+    width: "100%",
+    padding: "10px 12px",
+    borderRadius: "6px",
+    border: "1px solid #d1d5db",
+    fontSize: "0.95rem",
+    boxSizing: "border-box",
+    backgroundColor: !isOpen || submitting ? "#f3f4f6" : "#ffffff",
+    color: "#111827",
+  };
+
   return (
     <form
       onSubmit={handleSubmit}
       style={{
-        border: "1px solid #d1d5db",
-        borderRadius: "10px",
-        padding: "16px",
-        backgroundColor: "#f9fafb",
+        border: "1px solid #e5e7eb",
+        borderRadius: "12px",
+        padding: "20px",
+        backgroundColor: "#ffffff",
+        boxShadow: "0 1px 2px rgba(0, 0, 0, 0.04)",
+        display: "grid",
+        gap: "14px",
+        boxSizing: "border-box",
       }}
     >
-      <h3 style={{ marginTop: 0 }}>Pledge to: {campaign.title}</h3>
+      <h3
+        style={{
+          margin: 0,
+          fontSize: "1.05rem",
+          fontWeight: 600,
+          color: "#111827",
+        }}
+      >
+        Pledge to: {campaign.title}
+      </h3>
 
       {!isOpen && (
-        <p style={{ color: "#b45309", fontWeight: 600 }}>
-          Campaign is {campaign.status}. New pledges are disabled.
-        </p>
+        <div
+          style={{
+            padding: "12px 14px",
+            borderRadius: "8px",
+            backgroundColor: isDelivered ? "#f0f9ff" : "#fffbeb",
+            border: `1px solid ${isDelivered ? "#bae6fd" : "#fde68a"}`,
+            color: isDelivered ? "#0c4a6e" : "#92400e",
+            fontSize: "0.875rem",
+            lineHeight: 1.45,
+          }}
+        >
+          <strong style={{ display: "block", marginBottom: "2px" }}>
+            {isDelivered
+              ? "Campaign Delivered & Closed"
+              : `Campaign is ${campaign.status}`}
+          </strong>
+          {isDelivered
+            ? "Thank you to our donors! This campaign has reached its goal and aid has been delivered. New pledges are disabled."
+            : "New pledges are currently disabled for this campaign."}
+        </div>
       )}
 
-      <div style={{ marginBottom: "12px" }}>
-        <label htmlFor="amount" style={{ display: "block", marginBottom: "4px" }}>
-          Amount (ETB)
-        </label>
-        <input
-          id="amount"
-          type="number"
-          min="1"
-          step="1"
-          value={amount}
-          onChange={(e) => setAmount(e.target.value)}
-          disabled={!isOpen || submitting}
-          placeholder="e.g. 200"
-          style={{ width: "100%", padding: "8px", boxSizing: "border-box" }}
-        />
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+          gap: "12px",
+        }}
+      >
+        <div>
+          <label htmlFor="amount" style={labelStyle}>
+            Amount (ETB)
+          </label>
+          <input
+            id="amount"
+            type="number"
+            min="1"
+            step="1"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            disabled={!isOpen || submitting}
+            placeholder="e.g. 200"
+            style={inputStyle}
+          />
+        </div>
+
+        <div>
+          <label htmlFor="reference" style={labelStyle}>
+            Transaction Reference
+          </label>
+          <input
+            id="reference"
+            type="text"
+            value={referenceNumber}
+            onChange={(e) => setReferenceNumber(e.target.value)}
+            disabled={!isOpen || submitting}
+            placeholder="e.g. FT2612281234"
+            style={inputStyle}
+          />
+        </div>
       </div>
 
-      <div style={{ marginBottom: "12px" }}>
-        <label
-          htmlFor="reference"
-          style={{ display: "block", marginBottom: "4px" }}
-        >
-          Transaction Reference (e.g. FT...)
-        </label>
-        <input
-          id="reference"
-          type="text"
-          value={referenceNumber}
-          onChange={(e) => setReferenceNumber(e.target.value)}
-          disabled={!isOpen || submitting}
-          placeholder="e.g. FT2612281234"
-          style={{ width: "100%", padding: "8px", boxSizing: "border-box" }}
-        />
-      </div>
-
-      <div style={{ marginBottom: "12px" }}>
-        <label htmlFor="receipt" style={{ display: "block", marginBottom: "4px" }}>
-          Receipt Image
+      <div>
+        <label htmlFor="receipt" style={labelStyle}>
+          Receipt Upload
         </label>
         <input
           id="receipt"
@@ -143,39 +198,81 @@ export function PledgeForm({ campaign, onSuccess }: PledgeFormProps) {
           accept="image/*"
           onChange={(e) => setReceiptFile(e.target.files?.[0] ?? null)}
           disabled={!isOpen || submitting}
+          style={{
+            ...inputStyle,
+            padding: "8px",
+            fontSize: "0.875rem",
+            cursor: !isOpen || submitting ? "not-allowed" : "pointer",
+          }}
         />
       </div>
 
-      <div style={{ marginBottom: "14px" }}>
-        <label style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-          <input
-            type="checkbox"
-            checked={isAnonymous}
-            onChange={(e) => setIsAnonymous(e.target.checked)}
-            disabled={!isOpen || submitting}
-          />
-          Keep my donation anonymous
-        </label>
-      </div>
+      <label
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: "8px",
+          fontSize: "0.9rem",
+          color: "#374151",
+          cursor: !isOpen || submitting ? "not-allowed" : "pointer",
+        }}
+      >
+        <input
+          type="checkbox"
+          checked={isAnonymous}
+          onChange={(e) => setIsAnonymous(e.target.checked)}
+          disabled={!isOpen || submitting}
+          style={{ width: "16px", height: "16px", accentColor: "#0f766e" }}
+        />
+        Keep my donation anonymous
+      </label>
 
       {error && (
-        <p style={{ color: "#b91c1c", marginBottom: "10px" }}>{error}</p>
+        <div
+          role="alert"
+          style={{
+            padding: "10px 12px",
+            borderRadius: "8px",
+            backgroundColor: "#fef2f2",
+            border: "1px solid #fecaca",
+            color: "#991b1b",
+            fontSize: "0.875rem",
+          }}
+        >
+          {error}
+        </div>
       )}
+
       {successMsg && (
-        <p style={{ color: "#15803d", marginBottom: "10px" }}>{successMsg}</p>
+        <div
+          role="status"
+          style={{
+            padding: "10px 12px",
+            borderRadius: "8px",
+            backgroundColor: "#f0fdf4",
+            border: "1px solid #bbf7d0",
+            color: "#166534",
+            fontSize: "0.875rem",
+          }}
+        >
+          {successMsg}
+        </div>
       )}
 
       <button
         type="submit"
         disabled={!isOpen || submitting}
         style={{
+          width: "100%",
           backgroundColor: !isOpen || submitting ? "#9ca3af" : "#0f766e",
           color: "#ffffff",
           border: "none",
-          borderRadius: "6px",
-          padding: "10px 16px",
+          borderRadius: "8px",
+          padding: "11px 16px",
           cursor: !isOpen || submitting ? "not-allowed" : "pointer",
           fontWeight: 600,
+          fontSize: "0.95rem",
+          transition: "background-color 0.2s ease",
         }}
       >
         {submitting ? "Submitting..." : "Submit Pledge"}

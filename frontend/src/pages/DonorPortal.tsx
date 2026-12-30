@@ -14,13 +14,14 @@ export function DonorPortal() {
 
   async function loadCampaigns() {
     try {
+      setLoading(true);
       setError(null);
       const data = await getCampaigns();
       const list = data.campaigns ?? [];
       setCampaigns(list);
-      if (list.length > 0 && selectedCampaignId === null) {
-        setSelectedCampaignId(list[0].id);
-      }
+  if (list[0] && selectedCampaignId === null) {
+  setSelectedCampaignId(list[0].id);
+}
     } catch {
       setError(
         "Failed to load campaigns. Make sure the backend is running on http://localhost:8000."
@@ -38,52 +39,156 @@ export function DonorPortal() {
     campaigns.find((c) => c.id === selectedCampaignId) ?? campaigns[0] ?? null;
 
   return (
-    <div style={{ maxWidth: "900px", margin: "0 auto", padding: "20px" }}>
-      <header style={{ marginBottom: "20px" }}>
-        <h1 style={{ margin: "0 0 6px" }}>Sadaqah Tracker — Donor Portal</h1>
-        <p style={{ margin: 0, color: "#4b5563" }}>
+    <div
+      style={{
+        maxWidth: "1000px",
+        margin: "0 auto",
+        padding: "8px 0",
+        boxSizing: "border-box",
+      }}
+    >
+      <header style={{ marginBottom: "24px" }}>
+        <h1
+          style={{
+            margin: "0 0 8px",
+            fontSize: "clamp(1.5rem, 4vw, 2rem)",
+            fontWeight: 700,
+            color: "#111827",
+            lineHeight: 1.2,
+          }}
+        >
+          Sadaqah Tracker — Donor Portal
+        </h1>
+        <p
+          style={{
+            margin: 0,
+            color: "#4b5563",
+            fontSize: "0.975rem",
+            lineHeight: 1.5,
+          }}
+        >
           Browse verified campaigns, check live progress, and submit your
           pledge with receipt proof.
         </p>
       </header>
 
-      {loading && <p>Loading campaigns...</p>}
-      {error && <p style={{ color: "#b91c1c" }}>{error}</p>}
-
-      {!loading && !error && campaigns.length === 0 && (
-        <p>No campaigns available yet.</p>
+      {loading && (
+        <div
+          style={{
+            padding: "24px",
+            textAlign: "center",
+            backgroundColor: "#ffffff",
+            borderRadius: "10px",
+            border: "1px solid #e5e7eb",
+            color: "#4b5563",
+          }}
+        >
+          Loading campaigns...
+        </div>
       )}
 
-      {!loading && campaigns.length > 0 && (
+      {!loading && error && (
+        <div
+          role="alert"
+          style={{
+            padding: "16px 20px",
+            backgroundColor: "#fef2f2",
+            border: "1px solid #fecaca",
+            borderRadius: "10px",
+            color: "#991b1b",
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "12px",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
+          <span style={{ fontSize: "0.95rem", lineHeight: 1.4 }}>{error}</span>
+          <button
+            type="button"
+            onClick={loadCampaigns}
+            style={{
+              padding: "8px 14px",
+              borderRadius: "6px",
+              border: "1px solid #dc2626",
+              backgroundColor: "#ffffff",
+              color: "#dc2626",
+              fontWeight: 600,
+              cursor: "pointer",
+            }}
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
+      {!loading && !error && campaigns.length === 0 && (
+        <div
+          style={{
+            padding: "24px",
+            textAlign: "center",
+            backgroundColor: "#ffffff",
+            borderRadius: "10px",
+            border: "1px solid #e5e7eb",
+            color: "#4b5563",
+          }}
+        >
+          No campaigns available yet.
+        </div>
+      )}
+
+      {!loading && !error && campaigns.length > 0 && (
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "1fr 1fr",
-            gap: "20px",
+            gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+            gap: "24px",
             alignItems: "start",
           }}
         >
           <section>
-            <h2 style={{ marginTop: 0 }}>Campaigns</h2>
-            {campaigns.map((campaign) => (
-              <CampaignCard
-                key={campaign.id}
-                campaign={campaign}
-                isSelected={selectedCampaign?.id === campaign.id}
-                onSelect={(c) => setSelectedCampaignId(c.id)}
-              />
-            ))}
+            <h2
+              style={{
+                margin: "0 0 12px",
+                fontSize: "1.2rem",
+                fontWeight: 600,
+                color: "#1f2937",
+              }}
+            >
+              Campaigns
+            </h2>
+            <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+              {campaigns.map((campaign) => (
+                <CampaignCard
+                  key={campaign.id}
+                  campaign={campaign}
+                  isSelected={selectedCampaign?.id === campaign.id}
+                  onSelect={(c) => setSelectedCampaignId(c.id)}
+                />
+              ))}
+            </div>
           </section>
 
           <section>
-            <h2 style={{ marginTop: 0 }}>Submit a Pledge</h2>
+            <h2
+              style={{
+                margin: "0 0 12px",
+                fontSize: "1.2rem",
+                fontWeight: 600,
+                color: "#1f2937",
+              }}
+            >
+              Submit a Pledge
+            </h2>
             {selectedCampaign ? (
               <PledgeForm
                 campaign={selectedCampaign}
                 onSuccess={loadCampaigns}
               />
             ) : (
-              <p>Select a campaign to submit a pledge.</p>
+              <p style={{ color: "#6b7280" }}>
+                Select a campaign to submit a pledge.
+              </p>
             )}
           </section>
         </div>
