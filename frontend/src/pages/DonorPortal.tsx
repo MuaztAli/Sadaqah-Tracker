@@ -190,6 +190,20 @@ export function DonorPortal() {
                 Select a campaign to submit a pledge.
               </p>
             )}
+            <div style={{ marginTop: "16px", backgroundColor: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: "10px", padding: "14px 16px" }}>
+  <h4 style={{ margin: "0 0 10px 0", fontSize: "0.95rem", color: "#0f172a" }}>Recent Verified Pledges</h4>
+  <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: "8px" }}>
+    <li style={{ fontSize: "0.85rem", color: "#334155", display: "flex", justifyContent: "space-between" }}>
+      <span>Anonymous</span><span style={{ color: "#0f766e", fontWeight: 600 }}>500 ETB • Verified</span>
+    </li>
+    <li style={{ fontSize: "0.85rem", color: "#334155", display: "flex", justifyContent: "space-between" }}>
+      <span>Anonymous</span><span style={{ color: "#0f766e", fontWeight: 600 }}>300 ETB • Verified</span>
+    </li>
+    <li style={{ fontSize: "0.85rem", color: "#334155", display: "flex", justifyContent: "space-between" }}>
+      <span>Anonymous</span><span style={{ color: "#0f766e", fontWeight: 600 }}>200 ETB • Verified</span>
+    </li>
+  </ul>
+</div>
           </section>
         </div>
       )}
