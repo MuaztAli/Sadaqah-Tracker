@@ -190,7 +190,7 @@ export default function App() {
           </div>
         </div>
 
-        {view === "donor" ? <DonorPortal /> : <AdminVerificationPanel />}
+        {view === "donor" ? <DonorPortal language={language} /> : <AdminVerificationPanel />}
       </main>
     </div>
   );
