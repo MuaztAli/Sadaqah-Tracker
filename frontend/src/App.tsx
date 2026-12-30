@@ -2,11 +2,48 @@ import { useState } from "react";
 import { DonorPortal } from "./pages/DonorPortal";
 import { AdminVerificationPanel } from "../admin-ui/AdminVerificationPanel";
 
+const translations = {
+  EN: {
+    brand: "Sadaqah Tracker",
+    donorTab: "Donor Portal",
+    adminTab: "Admin Verification",
+    welcomeTitle: "Welcome to Sadaqah Tracker",
+    welcomeSubtitle:
+      "Transparent charity & pledge tracking with receipt verification, automatic goal closure, and redacted delivery proof.",
+    welcomeHint: "Choose",
+    welcomeOr: "to submit a pledge or view proof, or",
+    welcomeEnd: "to review pending receipts.",
+  },
+  OM: {
+    brand: "Sadaqah Tracker",
+    donorTab: "Kutaa Arjoomaa",
+    adminTab: "Mirkaneessa Bulchiinsaa",
+    welcomeTitle: "Baga gara Sadaqah Tracker nagaan dhuftan",
+    welcomeSubtitle:
+      "Hordoffii sadaqaa fi waadaa iftoomina qabu: mirkaneessa nagahee, cufamuu galmaa ofumaa, fi ragaa gahumsaa.",
+    welcomeHint: "Filadhu:",
+    welcomeOr: "waadaa galchuuf ykn ragaa ilaaluuf, ykn",
+    welcomeEnd: "nagaheewwan eegaa jiran mirkaneessuuf.",
+  },
+  AM: {
+    brand: "ሰደቃ ትራከር",
+    donorTab: "የለጋሾች ፖርታል",
+    adminTab: "የአስተዳዳሪ ማረጋገጫ",
+    welcomeTitle: "እንኳን ወደ ሰደቃ ትራከር በደህና መጡ",
+    welcomeSubtitle:
+      "ግልጽ የሆነ የበጎ አድራጎት እና የቃል ኪዳን ክትትል ከደረሰኝ ማረጋገጫ፣ ራስ-ሰር የግብ መዝጊያ እና የደረሰ ማረጋገጫ ጋር።",
+    welcomeHint: "ይምረጡ፦",
+    welcomeOr: "ቃል ለመግባት ወይም ማረጋገጫ ለማየት፣ ወይም",
+    welcomeEnd: "በመጠባበቅ ላይ ያሉ ደረሰኞችን ለመገምገም።",
+  },
+};
+
 export default function App() {
   const [view, setView] = useState<"donor" | "admin">("donor");
   const [language, setLanguage] = useState<"EN" | "OM" | "AM">("EN");
   const [isDarkMode, setIsDarkMode] = useState(false);
 
+  const t = translations[language];
   const bgMain = isDarkMode ? "#0f172a" : "#f3f4f6";
   const textMain = isDarkMode ? "#f8fafc" : "#111827";
 
@@ -19,7 +56,6 @@ export default function App() {
         color: textMain,
       }}
     >
-      {/* Top Navigation Bar */}
       <header
         style={{
           position: "sticky",
@@ -38,7 +74,7 @@ export default function App() {
       >
         <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
           <span style={{ fontSize: "1.2rem", fontWeight: 700 }}>
-            🌙 Sadaqah Tracker
+            🌙 {t.brand}
           </span>
           <span
             style={{
@@ -75,7 +111,7 @@ export default function App() {
               cursor: "pointer",
             }}
           >
-            Donor Portal
+            {t.donorTab}
           </button>
           <button
             onClick={() => setView("admin")}
@@ -90,7 +126,7 @@ export default function App() {
               cursor: "pointer",
             }}
           >
-            Admin Verification
+            {t.adminTab}
           </button>
         </div>
 
@@ -131,9 +167,7 @@ export default function App() {
         </div>
       </header>
 
-      {/* Main Content */}
       <main style={{ maxWidth: "1100px", margin: "24px auto", padding: "0 20px" }}>
-        {/* Welcome Banner */}
         <div
           style={{
             backgroundColor: "#0f766e",
@@ -145,15 +179,14 @@ export default function App() {
           }}
         >
           <h1 style={{ margin: "0 0 6px 0", fontSize: "1.45rem", fontWeight: 700 }}>
-            Welcome to Sadaqah Tracker
+            {t.welcomeTitle}
           </h1>
           <p style={{ margin: "0 0 8px 0", fontSize: "0.95rem", opacity: 0.92 }}>
-            Transparent charity & pledge tracking with receipt verification,
-            automatic goal closure, and redacted delivery proof.
+            {t.welcomeSubtitle}
           </p>
           <div style={{ fontSize: "0.82rem", opacity: 0.85 }}>
-            Choose <strong>Donor Portal</strong> to submit a pledge or view proof,
-            or <strong>Admin Verification</strong> to review pending receipts.
+            {t.welcomeHint} <strong>{t.donorTab}</strong> {t.welcomeOr}{" "}
+            <strong>{t.adminTab}</strong> {t.welcomeEnd}
           </div>
         </div>
 
