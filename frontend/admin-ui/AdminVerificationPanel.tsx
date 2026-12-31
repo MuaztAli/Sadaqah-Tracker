@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { ProtectedReceiptImage } from "./ProtectedReceiptImage";
 
-const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:8000";
+const API_BASE = (import.meta as any).env?.VITE_API_URL || "http://localhost:8000";
 
 interface Campaign {
   id: number;
@@ -335,7 +335,7 @@ export const AdminVerificationPanel: React.FC = () => {
                   Amount: {p.amount} ETB | Ref: {p.reference_number} | Anonymous: {p.is_anonymous ? "yes" : "no"}
                 </div>
               </div>
-              <ProtectedReceiptImage receiptUrl={p.receipt_url} token={token} />
+              <ProtectedReceiptImage receiptUrl={p.receipt_url} token={token} alt={`Receipt for ${p.reference_number}`} />
               <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
                 <button onClick={() => handleApprove(p.id)} style={{ background: "#0f766e", color: "#fff", border: "none", padding: "7px 14px", borderRadius: "6px", fontWeight: 600, cursor: "pointer" }}>Approve</button>
                 <button onClick={() => setRejectingId(p.id)} style={{ background: "#fee2e2", color: "#991b1b", border: "1px solid #fca5a5", padding: "7px 14px", borderRadius: "6px", fontWeight: 600, cursor: "pointer" }}>Reject</button>

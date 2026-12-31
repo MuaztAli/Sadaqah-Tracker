@@ -14,7 +14,7 @@ export interface Campaign {
   category: string;
   target_amount: number;
   verified_amount: number;
-  remaining_amount: number;
+  remaining_amount?: number;
   status: CampaignStatus;
   proof_image_url: string | null;
   created_at: string;
