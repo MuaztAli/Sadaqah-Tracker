@@ -1,0 +1,366 @@
+import React, { useEffect, useState } from "react";
+import { ProtectedReceiptImage } from "./ProtectedReceiptImage";
+
+const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:8000";
+
+interface Campaign {
+  id: number;
+  title: string;
+  category: string;
+  target_amount: number;
+  verified_amount: number;
+  status: string;
+  description?: string | null;
+  account_info?: string | null;
+  photo_url?: string | null;
+}
+
+interface PendingPledge {
+  id: number;
+  campaign_id: number;
+  amount: number;
+  reference_number: string;
+  receipt_url: string;
+  is_anonymous: number;
+  campaign_status?: string;
+}
+
+export const AdminVerificationPanel: React.FC = () => {
+  const [token, setToken] = useState<string>(() => localStorage.getItem("admin_token") || "");
+  const [email, setEmail] = useState("admin@sadaqah.ju");
+  const [password, setPassword] = useState("");
+  const [loginError, setLoginError] = useState<string | null>(null);
+
+  const [campaigns, setCampaigns] = useState<Campaign[]>([]);
+  const [pending, setPending] = useState<PendingPledge[]>([]);
+  const [message, setMessage] = useState<string | null>(null);
+
+  // Create campaign form
+  const [newTitle, setNewTitle] = useState("");
+  const [newCategory, setNewCategory] = useState("medical");
+  const [newTarget, setNewTarget] = useState("");
+  const [newDesc, setNewDesc] = useState("");
+  const [newAccount, setNewAccount] = useState("");
+  const [newPhoto, setNewPhoto] = useState("");
+
+  // Edit campaign state
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editDesc, setEditDesc] = useState("");
+  const [editAccount, setEditAccount] = useState("");
+  const [editPhoto, setEditPhoto] = useState("");
+
+  // Reject reason state
+  const [rejectingId, setRejectingId] = useState<number | null>(null);
+  const [rejectReason, setRejectReason] = useState("Unclear / blurry receipt");
+  const [customReason, setCustomReason] = useState("");
+
+  const loadData = async (activeToken = token) => {
+    try {
+      const cRes = await fetch(`${API_BASE}/api/campaigns`);
+      const cData = await cRes.json();
+      setCampaigns(Array.isArray(cData) ? cData : cData.campaigns || cData.data || []);
+
+      if (activeToken) {
+        const pRes = await fetch(`${API_BASE}/api/admin/pledges?status=pending`, {
+          headers: { Authorization: `Bearer ${activeToken}` },
+        });
+        if (pRes.status === 401) {
+          localStorage.removeItem("admin_token");
+          setToken("");
+          return;
+        }
+        const pData = await pRes.json();
+        setPending(Array.isArray(pData) ? pData : pData.pledges || pData.data || []);
+      }
+    } catch {
+      setMessage("Could not reach backend on http://localhost:8000.");
+    }
+  };
+
+  useEffect(() => {
+    if (token) loadData(token);
+  }, [token]);
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoginError(null);
+    try {
+      const res = await fetch(`${API_BASE}/api/admin/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setLoginError(data?.error?.message || "Invalid credentials.");
+        return;
+      }
+      const t = data.token || data.access_token || "";
+      localStorage.setItem("admin_token", t);
+      setToken(t);
+    } catch {
+      setLoginError("Failed to connect to backend.");
+    }
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem("admin_token");
+    setToken("");
+  };
+
+  const handleCreateCampaign = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setMessage(null);
+    const targetNum = parseInt(newTarget, 10);
+    if (!newTitle.trim() || !targetNum || targetNum <= 0) {
+      setMessage("Please enter a valid title and positive goal amount.");
+      return;
+    }
+    const res = await fetch(`${API_BASE}/api/admin/campaigns`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({
+        title: newTitle.trim(),
+        category: newCategory,
+        target_amount: targetNum,
+        description: newDesc.trim(),
+        account_info: newAccount.trim(),
+        photo_url: newPhoto.trim(),
+      }),
+    });
+    if (res.ok) {
+      setNewTitle("");
+      setNewTarget("");
+      setNewDesc("");
+      setNewAccount("");
+      setNewPhoto("");
+      setMessage("New campaign posted!");
+      loadData();
+    } else {
+      const d = await res.json().catch(() => ({}));
+      setMessage(d?.error?.message || "Could not create campaign.");
+    }
+  };
+
+  const startEdit = (c: Campaign) => {
+    setEditingId(c.id);
+    setEditDesc(c.description || "");
+    setEditAccount(c.account_info || "");
+    setEditPhoto(c.photo_url || "");
+  };
+
+  const handleSaveEdit = async (id: number) => {
+    const res = await fetch(`${API_BASE}/api/admin/campaigns/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({
+        description: editDesc.trim(),
+        account_info: editAccount.trim(),
+        photo_url: editPhoto.trim(),
+      }),
+    });
+    if (res.ok) {
+      setEditingId(null);
+      setMessage("Campaign updated!");
+      loadData();
+    } else {
+      setMessage("Failed to update campaign.");
+    }
+  };
+
+  const handleDeliver = async (id: number) => {
+    const res = await fetch(`${API_BASE}/api/admin/campaigns/${id}/deliver`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (res.ok) {
+      setMessage("Campaign marked as delivered.");
+      loadData();
+    }
+  };
+
+  const handleApprove = async (id: number) => {
+    const res = await fetch(`${API_BASE}/api/admin/pledges/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ action: "approve" }),
+    });
+    if (res.ok) {
+      setMessage(`Pledge #${id} approved.`);
+      loadData();
+    }
+  };
+
+  const handleConfirmReject = async (id: number) => {
+    const reason = rejectReason === "Other" ? customReason.trim() : rejectReason;
+    const res = await fetch(`${API_BASE}/api/admin/pledges/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ action: "reject", reason }),
+    });
+    if (res.ok) {
+      setRejectingId(null);
+      setCustomReason("");
+      setMessage(`Pledge #${id} rejected.`);
+      loadData();
+    }
+  };
+
+  if (!token) {
+    return (
+      <div style={{ maxWidth: "400px", margin: "40px auto", background: "#fff", padding: "24px", borderRadius: "12px", border: "1px solid #e2e8f0" }}>
+        <h2 style={{ marginTop: 0, color: "#0f766e" }}>Admin Sign In</h2>
+        <form onSubmit={handleLogin} style={{ display: "grid", gap: "12px" }}>
+          <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" style={{ padding: "9px 12px", borderRadius: "8px", border: "1px solid #cbd5e1" }} />
+          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" style={{ padding: "9px 12px", borderRadius: "8px", border: "1px solid #cbd5e1" }} />
+          {loginError && <div style={{ color: "#b91c1c", fontSize: "0.88rem" }}>{loginError}</div>}
+          <button type="submit" style={{ background: "#0f766e", color: "#fff", border: "none", padding: "10px", borderRadius: "8px", fontWeight: 600, cursor: "pointer" }}>Log In</button>
+        </form>
+      </div>
+    );
+  }
+
+  const totalVerified = campaigns.reduce((s, c) => s + (c.verified_amount || 0), 0);
+  const deliveredCount = campaigns.filter((c) => c.status === "delivered").length;
+
+  return (
+    <div style={{ display: "grid", gap: "20px" }}>
+      <div style={{ background: "#0f766e", color: "#fff", borderRadius: "14px", padding: "18px 22px", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px" }}>
+        <div>
+          <h2 style={{ margin: 0 }}>Admin Verification Dashboard</h2>
+          <div style={{ fontSize: "0.88rem", opacity: 0.9 }}>Post campaigns, edit details, verify pledges, and mark deliveries.</div>
+        </div>
+        <div style={{ display: "flex", gap: "8px" }}>
+          <button onClick={() => loadData()} style={{ background: "#fff", color: "#0f766e", border: "none", padding: "7px 12px", borderRadius: "8px", fontWeight: 600, cursor: "pointer" }}>Refresh Queue</button>
+          <button onClick={handleLogout} style={{ background: "rgba(255,255,255,0.2)", color: "#fff", border: "1px solid rgba(255,255,255,0.4)", padding: "7px 12px", borderRadius: "8px", fontWeight: 600, cursor: "pointer" }}>Log Out</button>
+        </div>
+      </div>
+
+      {message && (
+        <div style={{ background: "#f0fdfa", border: "1px solid #99f6e4", color: "#0f766e", padding: "10px 14px", borderRadius: "8px", fontWeight: 600 }}>
+          {message}
+        </div>
+      )}
+
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "12px" }}>
+        <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: "10px", padding: "14px" }}>
+          <div style={{ fontSize: "0.75rem", color: "#64748b", fontWeight: 700 }}>Total Verified</div>
+          <div style={{ fontSize: "1.2rem", fontWeight: 700, color: "#0f766e" }}>{totalVerified.toLocaleString()} ETB</div>
+        </div>
+        <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: "10px", padding: "14px" }}>
+          <div style={{ fontSize: "0.75rem", color: "#64748b", fontWeight: 700 }}>Pending</div>
+          <div style={{ fontSize: "1.2rem", fontWeight: 700 }}>{pending.length} pledges</div>
+        </div>
+        <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: "10px", padding: "14px" }}>
+          <div style={{ fontSize: "0.75rem", color: "#64748b", fontWeight: 700 }}>Delivered</div>
+          <div style={{ fontSize: "1.2rem", fontWeight: 700 }}>{deliveredCount}</div>
+        </div>
+      </div>
+
+      {/* POST NEW CAMPAIGN */}
+      <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: "12px", padding: "18px" }}>
+        <h3 style={{ marginTop: 0, color: "#0f766e" }}>Post New Campaign</h3>
+        <form onSubmit={handleCreateCampaign} style={{ display: "grid", gap: "10px" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr", gap: "10px" }}>
+            <input value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder="Campaign title" style={{ padding: "8px 10px", borderRadius: "8px", border: "1px solid #cbd5e1" }} />
+            <select value={newCategory} onChange={(e) => setNewCategory(e.target.value)} style={{ padding: "8px 10px", borderRadius: "8px", border: "1px solid #cbd5e1" }}>
+              <option value="medical">medical</option>
+              <option value="food">food</option>
+              <option value="transport">transport</option>
+              <option value="other">other</option>
+            </select>
+            <input type="number" value={newTarget} onChange={(e) => setNewTarget(e.target.value)} placeholder="Goal (ETB)" style={{ padding: "8px 10px", borderRadius: "8px", border: "1px solid #cbd5e1" }} />
+          </div>
+          <textarea value={newDesc} onChange={(e) => setNewDesc(e.target.value)} placeholder="Why is this needed? (Short story for donors)" rows={2} style={{ padding: "8px 10px", borderRadius: "8px", border: "1px solid #cbd5e1" }} />
+          <input value={newAccount} onChange={(e) => setNewAccount(e.target.value)} placeholder="Receiving Account (e.g., CBE: 1000123456789 / Telebirr: 09...)" style={{ padding: "8px 10px", borderRadius: "8px", border: "1px solid #cbd5e1" }} />
+          <input value={newPhoto} onChange={(e) => setNewPhoto(e.target.value)} placeholder="Optional photo URL (automatically blurred for privacy)" style={{ padding: "8px 10px", borderRadius: "8px", border: "1px solid #cbd5e1" }} />
+          <button type="submit" style={{ width: "fit-content", background: "#0f766e", color: "#fff", border: "none", padding: "9px 16px", borderRadius: "8px", fontWeight: 600, cursor: "pointer" }}>
+            Post Campaign
+          </button>
+        </form>
+      </div>
+
+      {/* CAMPAIGNS LIST WITH EDIT & DELIVER */}
+      <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: "12px", padding: "18px", display: "grid", gap: "12px" }}>
+        <h3 style={{ margin: 0 }}>Campaign Controls (Edit & Mark Delivered)</h3>
+        {campaigns.map((c) => (
+          <div key={c.id} style={{ border: "1px solid #e2e8f0", borderRadius: "10px", padding: "14px", display: "grid", gap: "8px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px" }}>
+              <div>
+                <strong>#{c.id} {c.title}</strong>
+                <div style={{ fontSize: "0.84rem", color: "#64748b" }}>
+                  Goal: {c.verified_amount.toLocaleString()} / {c.target_amount.toLocaleString()} ETB · Status: <strong>{c.status.toUpperCase()}</strong>
+                </div>
+              </div>
+              <div style={{ display: "flex", gap: "8px" }}>
+                <button onClick={() => startEdit(c)} style={{ background: "#e2e8f0", border: "none", padding: "6px 12px", borderRadius: "6px", fontWeight: 600, cursor: "pointer" }}>
+                  Edit Details
+                </button>
+                {c.status !== "delivered" ? (
+                  <button onClick={() => handleDeliver(c.id)} style={{ background: "#0f766e", color: "#fff", border: "none", padding: "6px 12px", borderRadius: "6px", fontWeight: 600, cursor: "pointer" }}>
+                    Mark Delivered
+                  </button>
+                ) : (
+                  <span style={{ background: "#ccfbf1", color: "#0f766e", padding: "6px 12px", borderRadius: "6px", fontSize: "0.82rem", fontWeight: 700 }}>Delivered</span>
+                )}
+              </div>
+            </div>
+
+            {editingId === c.id && (
+              <div style={{ display: "grid", gap: "8px", background: "#f8fafc", padding: "12px", borderRadius: "8px", marginTop: "6px" }}>
+                <textarea value={editDesc} onChange={(e) => setEditDesc(e.target.value)} placeholder="Why is this needed?" rows={2} style={{ padding: "8px", borderRadius: "6px", border: "1px solid #cbd5e1" }} />
+                <input value={editAccount} onChange={(e) => setEditAccount(e.target.value)} placeholder="Receiving account details (CBE / Telebirr)" style={{ padding: "8px", borderRadius: "6px", border: "1px solid #cbd5e1" }} />
+                <input value={editPhoto} onChange={(e) => setEditPhoto(e.target.value)} placeholder="Photo URL (shown blurred to donors)" style={{ padding: "8px", borderRadius: "6px", border: "1px solid #cbd5e1" }} />
+                <div style={{ display: "flex", gap: "8px" }}>
+                  <button onClick={() => handleSaveEdit(c.id)} style={{ background: "#0f766e", color: "#fff", border: "none", padding: "7px 14px", borderRadius: "6px", fontWeight: 600, cursor: "pointer" }}>Save Changes</button>
+                  <button onClick={() => setEditingId(null)} style={{ background: "#e2e8f0", border: "none", padding: "7px 14px", borderRadius: "6px", cursor: "pointer" }}>Cancel</button>
+                </div>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+
+      {/* PENDING PLEDGES */}
+      <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: "12px", padding: "18px", display: "grid", gap: "12px" }}>
+        <h3 style={{ margin: 0 }}>Pending Pledges (Oldest First)</h3>
+        {pending.length === 0 ? (
+          <div style={{ color: "#64748b" }}>All caught up! No pending pledges remaining to review.</div>
+        ) : (
+          pending.map((p) => (
+            <div key={p.id} style={{ border: "1px solid #e2e8f0", borderRadius: "10px", padding: "14px", display: "grid", gap: "10px" }}>
+              <div>
+                <strong>Pledge #{p.id} — Campaign #{p.campaign_id}</strong>
+                <div style={{ fontSize: "0.85rem", color: "#475569" }}>
+                  Amount: {p.amount} ETB | Ref: {p.reference_number} | Anonymous: {p.is_anonymous ? "yes" : "no"}
+                </div>
+              </div>
+              <ProtectedReceiptImage receiptUrl={p.receipt_url} token={token} />
+              <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                <button onClick={() => handleApprove(p.id)} style={{ background: "#0f766e", color: "#fff", border: "none", padding: "7px 14px", borderRadius: "6px", fontWeight: 600, cursor: "pointer" }}>Approve</button>
+                <button onClick={() => setRejectingId(p.id)} style={{ background: "#fee2e2", color: "#991b1b", border: "1px solid #fca5a5", padding: "7px 14px", borderRadius: "6px", fontWeight: 600, cursor: "pointer" }}>Reject</button>
+              </div>
+              {rejectingId === p.id && (
+                <div style={{ display: "grid", gap: "8px", background: "#fef2f2", padding: "10px", borderRadius: "8px" }}>
+                  <select value={rejectReason} onChange={(e) => setRejectReason(e.target.value)} style={{ padding: "7px", borderRadius: "6px", border: "1px solid #fca5a5" }}>
+                    <option>Unclear / blurry receipt</option>
+                    <option>Wrong amount or reference number</option>
+                    <option>Not a valid transfer receipt</option>
+                    <option>Other</option>
+                  </select>
+                  {rejectReason === "Other" && (
+                    <input value={customReason} onChange={(e) => setCustomReason(e.target.value)} placeholder="Type custom rejection reason..." style={{ padding: "7px", borderRadius: "6px", border: "1px solid #fca5a5" }} />
+                  )}
+                  <div style={{ display: "flex", gap: "8px" }}>
+                    <button onClick={() => handleConfirmReject(p.id)} style={{ background: "#dc2626", color: "#fff", border: "none", padding: "6px 12px", borderRadius: "6px", fontWeight: 600, cursor: "pointer" }}>Confirm Reject</button>
+                    <button onClick={() => setRejectingId(null)} style={{ background: "#e2e8f0", border: "none", padding: "6px 12px", borderRadius: "6px", cursor: "pointer" }}>Cancel</button>
+                  </div>
+                </div>
+              )}
+            </div>
+          ))
+        )}
+      </div>
+    </div>
+  );
+};

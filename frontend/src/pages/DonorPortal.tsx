@@ -1,0 +1,397 @@
+import React, { useEffect, useState } from "react";
+import { CampaignCard, type Campaign } from "../components/CampaignCard";
+import { PledgeForm } from "../components/PledgeForm";
+
+const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:8000";
+
+interface DonorPortalProps {
+  language?: "EN" | "OM" | "AM";
+}
+
+interface PledgeStatusResult {
+  id: number;
+  campaign_id: number;
+  amount: number;
+  reference_number: string;
+  status: string;
+  rejection_reason?: string | null;
+  created_at: string;
+}
+
+export const DonorPortal: React.FC<DonorPortalProps> = () => {
+  const [campaigns, setCampaigns] = useState<Campaign[]>([]);
+  const [selectedCampaign, setSelectedCampaign] = useState<Campaign | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // Anonymous pledge status lookup
+  const [statusRef, setStatusRef] = useState("");
+  const [statusResult, setStatusResult] = useState<PledgeStatusResult | null>(null);
+  const [statusError, setStatusError] = useState<string | null>(null);
+  const [checkingStatus, setCheckingStatus] = useState(false);
+
+  const loadCampaigns = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch(`${API_BASE}/api/campaigns`);
+      if (!res.ok) throw new Error("Failed to load campaigns");
+      const data = await res.json();
+      const list = Array.isArray(data) ? data : (data.campaigns || data.data || []); setCampaigns(list);
+      if (selectedCampaign) {
+        const updated = list.find((c: Campaign) => c.id === selectedCampaign.id);
+        if (updated) setSelectedCampaign(updated);
+      }
+    } catch {
+      setError("Failed to load campaigns. Make sure the backend is running on http://localhost:8000.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadCampaigns();
+  }, []);
+
+  const handleCheckStatus = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!statusRef.trim()) return;
+    setCheckingStatus(true);
+    setStatusError(null);
+    setStatusResult(null);
+    try {
+      const res = await fetch(`${API_BASE}/api/pledges/status?ref=${encodeURIComponent(statusRef.trim())}`);
+      const data = await res.json();
+      if (!res.ok) {
+        setStatusError(data?.error?.message || data?.message || "No pledge found for that reference.");
+      } else {
+        setStatusResult(data);
+      }
+    } catch {
+      setStatusError("Could not reach backend to check status.");
+    } finally {
+      setCheckingStatus(false);
+    }
+  };
+
+  const totalVerified = campaigns.reduce((sum, c) => sum + (c.verified_amount || 0), 0);
+  const openCount = campaigns.filter((c) => c.status === "open").length;
+  const deliveredCount = campaigns.filter((c) => c.status === "delivered").length;
+
+  return (
+    <div style={{ display: "grid", gap: "20px" }}>
+      {/* Header Banner */}
+      <div
+        style={{
+          backgroundColor: "#0f766e",
+          color: "#ffffff",
+          borderRadius: "14px",
+          padding: "20px 24px",
+        }}
+      >
+        <h2 style={{ margin: "0 0 4px 0", fontSize: "1.4rem" }}>Sadaqah Tracker — Donor Portal</h2>
+        <p style={{ margin: 0, fontSize: "0.9rem", opacity: 0.9 }}>
+          Click any campaign title to see why it is needed, view privacy-blurred proof, get account details, and submit your pledge.
+        </p>
+      </div>
+
+      {/* Stats Strip */}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "12px" }}>
+        {[
+          { label: "TOTAL VERIFIED", value: `${totalVerified.toLocaleString()} ETB` },
+          { label: "OPEN CAMPAIGNS", value: `${openCount}` },
+          { label: "DELIVERED PROOF", value: `${deliveredCount}` },
+        ].map((stat) => (
+          <div
+            key={stat.label}
+            style={{
+              backgroundColor: "#ffffff",
+              border: "1px solid #e2e8f0",
+              borderRadius: "10px",
+              padding: "14px 16px",
+            }}
+          >
+            <div style={{ fontSize: "0.72rem", fontWeight: 700, color: "#64748b", letterSpacing: "0.04em" }}>
+              {stat.label}
+            </div>
+            <div style={{ fontSize: "1.25rem", fontWeight: 700, color: "#0f766e", marginTop: "4px" }}>
+              {stat.value}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {error && (
+        <div
+          style={{
+            backgroundColor: "#fef2f2",
+            border: "1px solid #fecaca",
+            color: "#991b1b",
+            padding: "12px 16px",
+            borderRadius: "10px",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+          }}
+        >
+          <span>{error}</span>
+          <button
+            onClick={loadCampaigns}
+            style={{
+              backgroundColor: "#ffffff",
+              border: "1px solid #fca5a5",
+              color: "#991b1b",
+              padding: "6px 12px",
+              borderRadius: "6px",
+              cursor: "pointer",
+              fontWeight: 600,
+            }}
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
+      {/* DETAIL VIEW when a campaign is clicked */}
+      {selectedCampaign ? (
+        <div style={{ display: "grid", gap: "16px" }}>
+          <button
+            onClick={() => setSelectedCampaign(null)}
+            style={{
+              width: "fit-content",
+              background: "#e2e8f0",
+              border: "none",
+              padding: "8px 14px",
+              borderRadius: "8px",
+              fontWeight: 600,
+              color: "#0f172a",
+              cursor: "pointer",
+            }}
+          >
+            ← Back to Campaigns
+          </button>
+
+          <div
+            style={{
+              backgroundColor: "#ffffff",
+              border: "1px solid #e2e8f0",
+              borderRadius: "14px",
+              padding: "22px",
+              display: "grid",
+              gap: "16px",
+            }}
+          >
+            <div>
+              <span
+                style={{
+                  fontSize: "0.72rem",
+                  fontWeight: 700,
+                  textTransform: "uppercase",
+                  padding: "3px 10px",
+                  borderRadius: "999px",
+                  backgroundColor: selectedCampaign.status === "open" ? "#ccfbf1" : "#dcfce7",
+                  color: selectedCampaign.status === "open" ? "#0f766e" : "#166534",
+                }}
+              >
+                {selectedCampaign.status}
+              </span>
+              <h3 style={{ margin: "10px 0 4px 0", fontSize: "1.4rem", color: "#0f172a" }}>
+                {selectedCampaign.title}
+              </h3>
+              <div style={{ fontSize: "0.85rem", color: "#64748b" }}>
+                Category: <strong>{selectedCampaign.category}</strong> ·{" "}
+                <strong>{selectedCampaign.verified_amount.toLocaleString()} ETB</strong> raised of{" "}
+                {selectedCampaign.target_amount.toLocaleString()} ETB
+              </div>
+            </div>
+
+            {/* Privacy-Blurred Photo */}
+            {selectedCampaign.photo_url && (
+              <div style={{ position: "relative", borderRadius: "12px", overflow: "hidden", maxWidth: "460px" }}>
+                <img
+                  src={selectedCampaign.photo_url}
+                  alt="Campaign support (blurred for privacy)"
+                  style={{
+                    width: "100%",
+                    height: "220px",
+                    objectFit: "cover",
+                    filter: "blur(12px)",
+                    display: "block",
+                  }}
+                />
+                <span
+                  style={{
+                    position: "absolute",
+                    bottom: "10px",
+                    left: "10px",
+                    backgroundColor: "rgba(15, 23, 42, 0.78)",
+                    color: "#ffffff",
+                    fontSize: "0.75rem",
+                    fontWeight: 600,
+                    padding: "4px 10px",
+                    borderRadius: "999px",
+                  }}
+                >
+                  Blurred for privacy
+                </span>
+              </div>
+            )}
+
+            {/* Story / Why It's Needed */}
+            <div style={{ backgroundColor: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: "10px", padding: "14px 16px" }}>
+              <div style={{ fontSize: "0.8rem", fontWeight: 700, color: "#0f766e", marginBottom: "6px" }}>
+                WHY IT IS NEEDED
+              </div>
+              <p style={{ margin: 0, fontSize: "0.94rem", color: "#334155", lineHeight: 1.55 }}>
+                {selectedCampaign.description || "No detailed description provided yet by the admin."}
+              </p>
+            </div>
+
+            {/* Where to Send Money */}
+            <div style={{ backgroundColor: "#f0fdfa", border: "1px solid #99f6e4", borderRadius: "10px", padding: "14px 16px" }}>
+              <div style={{ fontSize: "0.8rem", fontWeight: 700, color: "#0f766e", marginBottom: "6px" }}>
+                WHERE TO SEND YOUR DONATION
+              </div>
+              <div style={{ fontSize: "0.94rem", color: "#0f172a", fontWeight: 600, whiteSpace: "pre-line" }}>
+                {selectedCampaign.account_info || "Admin has not posted receiving account details for this campaign yet."}
+              </div>
+            </div>
+
+            {/* Redacted Delivery Proof if available */}
+            {selectedCampaign.proof_image_url && (
+              <div style={{ fontSize: "0.88rem" }}>
+                <strong>Redacted Delivery Proof: </strong>
+                <a href={selectedCampaign.proof_image_url} target="_blank" rel="noreferrer" style={{ color: "#0f766e" }}>
+                  View Proof Document
+                </a>
+              </div>
+            )}
+          </div>
+
+          {/* Pledge Form for Selected Campaign */}
+          {selectedCampaign.status === "open" ? (
+            <div
+              style={{
+                backgroundColor: "#ffffff",
+                border: "1px solid #e2e8f0",
+                borderRadius: "14px",
+                padding: "20px",
+              }}
+            >
+              <PledgeForm campaign={selectedCampaign} onSubmitted={loadCampaigns} />
+            </div>
+          ) : (
+            <div
+              style={{
+                backgroundColor: "#f0fdf4",
+                border: "1px solid #bbf7d0",
+                color: "#166534",
+                padding: "14px 18px",
+                borderRadius: "10px",
+                fontWeight: 600,
+              }}
+            >
+              This campaign has reached its goal and is no longer accepting pledges.
+            </div>
+          )}
+        </div>
+      ) : (
+        /* LIST VIEW */
+        <div style={{ display: "grid", gap: "14px" }}>
+          <h3 style={{ margin: 0, fontSize: "1.1rem", color: "#0f172a" }}>Campaigns</h3>
+          {loading ? (
+            <div style={{ color: "#64748b" }}>Loading campaigns...</div>
+          ) : campaigns.length === 0 ? (
+            <div style={{ color: "#64748b" }}>No campaigns posted yet.</div>
+          ) : (
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "14px" }}>
+              {campaigns.map((c) => (
+                <CampaignCard key={c.id} campaign={c} onSelect={setSelectedCampaign} />
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Anonymous Pledge Status Check Box */}
+      <div
+        style={{
+          backgroundColor: "#ffffff",
+          border: "1px solid #e2e8f0",
+          borderRadius: "14px",
+          padding: "18px 20px",
+        }}
+      >
+        <h3 style={{ margin: "0 0 6px 0", fontSize: "1rem", color: "#0f766e" }}>
+          Check Your Pledge Status (Anonymous)
+        </h3>
+        <p style={{ margin: "0 0 12px 0", fontSize: "0.85rem", color: "#64748b" }}>
+          Enter your transaction reference number (e.g., FT2612281234) to see if your pledge is pending, verified, or rejected.
+        </p>
+        <form onSubmit={handleCheckStatus} style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+          <input
+            type="text"
+            value={statusRef}
+            onChange={(e) => setStatusRef(e.target.value)}
+            placeholder="Enter reference (e.g., FT2612281234)"
+            style={{
+              flex: 1,
+              minWidth: "220px",
+              padding: "9px 12px",
+              borderRadius: "8px",
+              border: "1px solid #cbd5e1",
+              fontSize: "0.9rem",
+            }}
+          />
+          <button
+            type="submit"
+            disabled={checkingStatus}
+            style={{
+              backgroundColor: "#0f766e",
+              color: "#ffffff",
+              border: "none",
+              padding: "9px 16px",
+              borderRadius: "8px",
+              fontWeight: 600,
+              cursor: "pointer",
+            }}
+          >
+            {checkingStatus ? "Checking..." : "Check Status"}
+          </button>
+        </form>
+
+        {statusError && (
+          <div style={{ marginTop: "10px", fontSize: "0.88rem", color: "#b91c1c" }}>{statusError}</div>
+        )}
+        {statusResult && (
+          <div
+            style={{
+              marginTop: "12px",
+              padding: "12px 14px",
+              borderRadius: "8px",
+              backgroundColor:
+                statusResult.status === "verified"
+                  ? "#f0fdf4"
+                  : statusResult.status === "rejected"
+                  ? "#fef2f2"
+                  : "#fffbeb",
+              border: "1px solid #e2e8f0",
+              fontSize: "0.9rem",
+            }}
+          >
+            <div>
+              <strong>Ref:</strong> {statusResult.reference_number} · <strong>Amount:</strong> {statusResult.amount} ETB ·{" "}
+              <strong>Status:</strong>{" "}
+              <span style={{ textTransform: "uppercase", fontWeight: 700 }}>{statusResult.status}</span>
+            </div>
+            {statusResult.status === "rejected" && (
+              <div style={{ marginTop: "6px", color: "#991b1b" }}>
+                <strong>Reason:</strong> {statusResult.rejection_reason || "No reason provided by admin."}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};

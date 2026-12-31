@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+  <rect width="800" height="500" fill="#f8fafc"/>
+  <rect x="20" y="20" width="760" height="460" fill="none" stroke="#0f766e" stroke-width="4" rx="12"/>
+  <text x="60" y="95" font-family="Arial, sans-serif" font-size="26" font-weight="bold" fill="#0f172a">SADAQAH TRACKER — REDACTED PROOF</text>
+  <text x="60" y="155" font-family="Arial, sans-serif" font-size="20" fill="#334155">Campaign: #1 Emergency medical support</text>
+  <text x="60" y="205" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#0f766e">Amount Verified: 1,000 ETB</text>
+  <text x="60" y="255" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#0f766e">Status: DELIVERED / CONFIRMED</text>
+  <rect x="60" y="300" width="380" height="42" fill="#0f172a" rx="4"/>
+  <text x="60" y="375" font-family="Arial, sans-serif" font-size="16" fill="#64748b">[Sensitive donor/patient info redacted]</text>
+</svg>
