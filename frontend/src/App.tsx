@@ -471,6 +471,7 @@ export default function App() {
                     </p>
                   </div>
                 </div>
+                </div>
 
             {/* How It Works (3 Steps) */}
             <div
