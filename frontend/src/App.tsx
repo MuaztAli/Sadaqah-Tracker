@@ -245,6 +245,8 @@ export default function App() {
               padding: "2px 8px",
               borderRadius: "12px",
               fontWeight: 600,
+              whiteSpace: "nowrap",
+              flexShrink: 0,
             }}
           >
             Group 4
