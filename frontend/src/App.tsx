@@ -98,7 +98,7 @@ const translations: Record<
   OM: {
     brand: "Sadaqah Tracker",
     homeBtn: "← Mana",
-    welcomeTitle: "Baga gara Sadaqah Tracker nagaan dhuftan",
+    welcomeTitle: "Assalamu Alaikum Warahmatullahi Wabarakatuh",
     welcomeSubtitle:
       "Hordoffii sadaqaa fi waadaa iftoomina qabu: mirkaneessa nagahee, cufamuu galmaa ofumaa, fi ragaa gahumsaa.",
     trust1Title: "Nagaheedhaan Mirkaneeffama",
