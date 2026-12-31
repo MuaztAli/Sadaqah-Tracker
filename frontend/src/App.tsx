@@ -139,7 +139,7 @@ const translations: Record<
     anonLabel: "Arjoomaa Dhoksaa",
     verifiedBadge: "Mirkaneeffame",
     closingMsg:
-      "Baga gara maatii yuunivarsiitii keenyaa nagaan dhuftan — barattootaaf furmaata, kabajaa fi ifxaara waliinii fiduu keessaniif galatoomaa.",
+      "JazaakAllaahu Khayran barattoota Yuunivarsiitii Jimmaa waliin dhaabbachuu keessaniif.",
     footerNote: "Sadaqah Tracker · Garee 4 · Sadaqaa yuunivarsiitii iftoominaa fi iccitii qabuuf ijaarame.",
   },
   AM: {
@@ -186,7 +186,7 @@ const translations: Record<
     anonLabel: "ስም አልባ ለጋሽ",
     verifiedBadge: "ተረጋግጧል",
     closingMsg:
-      "እንኳን ወደ ዩኒቨርሲቲ ቤተሰባችን በደህና መጡ — ለተማሪዎች እፎይታ፣ ክብር እና የጋራ ኢፍጣር ስለሚያበረክቱ እናመሰግናለን።",
+      "በጅማ ዩኒቨርሲቲ ከወንድም እህቶችዎ ጎን ስለቆሙ ጀዛኩሙላሁ ኸይር።",
     footerNote: "ሰደቃ ትራከር · ቡድን 4 · ግልጽና ሚስጥራዊነትን ለሚጠብቅ የዩኒቨርሲቲ በጎ አድራጎት የተገነባ።",
   },
 };
