@@ -278,7 +278,7 @@ export const DonorPortal: React.FC<DonorPortalProps> = () => {
                 padding: "20px",
               }}
             >
-              <PledgeForm campaign={selectedCampaign as any} onSubmitted={loadCampaigns} />
+              <PledgeForm campaign={selectedCampaign as any} onSuccess={loadCampaigns} />
             </div>
           ) : (
             <div
