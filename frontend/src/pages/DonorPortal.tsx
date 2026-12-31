@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { CampaignCard, type Campaign } from "../components/CampaignCard";
 import { PledgeForm } from "../components/PledgeForm";
 
-const API_BASE = (import.meta as any).env?.VITE_API_URL || "http://localhost:8000";
+const API_BASE = (import.meta as any).env?.VITE_API_URL || "https://sadaqah-tracker-api.onrender.com";
 
 interface DonorPortalProps {
   language?: "EN" | "OM" | "AM";
@@ -43,7 +43,7 @@ export const DonorPortal: React.FC<DonorPortalProps> = () => {
         if (updated) setSelectedCampaign(updated);
       }
     } catch {
-      setError("Failed to load campaigns. Make sure the backend is running on http://localhost:8000.");
+      setError("Failed to load campaigns. Make sure the backend is running on https://sadaqah-tracker-api.onrender.com.");
     } finally {
       setLoading(false);
     }

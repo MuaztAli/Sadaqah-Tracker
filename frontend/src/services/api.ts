@@ -7,7 +7,7 @@ import type {
   ReviewPledgeResponse,
 } from "../types/api";
 
-const API_BASE = (import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_API_BASE_URL || "http://localhost:8000/api";
+const API_BASE = (import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_API_BASE_URL || "https://sadaqah-tracker-api.onrender.com/api";
 const SERVER_ORIGIN = API_BASE.replace(/\/api\/?$/, "");
 
 export async function getCampaigns(): Promise<CampaignsResponse> {
