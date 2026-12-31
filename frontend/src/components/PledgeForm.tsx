@@ -222,7 +222,7 @@ export function PledgeForm({ campaign, onSuccess }: PledgeFormProps) {
           checked={isAnonymous}
           onChange={(e) => setIsAnonymous(e.target.checked)}
           disabled={!isOpen || submitting}
-          style={{ width: "16px", height: "16px", accentColor: "#0f766e" }}
+          style={{ width: "16px", height: "16px", accentColor: "#0F172A" }}
         />
         Keep my donation anonymous
       </label>
@@ -251,7 +251,7 @@ export function PledgeForm({ campaign, onSuccess }: PledgeFormProps) {
             borderRadius: "8px",
             backgroundColor: "#f0fdf4",
             border: "1px solid #bbf7d0",
-            color: "#166534",
+            color: "#D97706",
             fontSize: "0.875rem",
           }}
         >
@@ -264,7 +264,7 @@ export function PledgeForm({ campaign, onSuccess }: PledgeFormProps) {
         disabled={!isOpen || submitting}
         style={{
           width: "100%",
-          backgroundColor: !isOpen || submitting ? "#9ca3af" : "#0f766e",
+          backgroundColor: !isOpen || submitting ? "#9ca3af" : "#0F172A",
           color: "#ffffff",
           border: "none",
           borderRadius: "8px",

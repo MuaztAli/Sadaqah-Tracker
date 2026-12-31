@@ -220,7 +220,7 @@ export default function App() {
           position: "sticky",
           top: 0,
           zIndex: 50,
-          backgroundColor: "#0f766e",
+          backgroundColor: "#0F172A",
           color: "#ffffff",
           padding: "12px 24px",
           display: "flex",
@@ -313,7 +313,7 @@ export default function App() {
             {/* Welcome Hero Banner */}
             <div
               style={{
-                backgroundColor: "#0f766e",
+                backgroundColor: "#0F172A",
                 color: "#ffffff",
                 borderRadius: "16px",
                 padding: "28px 24px",
@@ -347,7 +347,7 @@ export default function App() {
                   style={{
                     backgroundColor: cardBg,
                     border: `1px solid ${cardBorder}`,
-                    borderLeft: "4px solid #0f766e",
+                    borderLeft: "4px solid #0F172A",
                     borderRadius: "10px",
                     padding: "14px 16px",
                   }}
@@ -374,7 +374,7 @@ export default function App() {
                 style={{
                   backgroundColor: cardBg,
                   border: `1px solid ${cardBorder}`,
-                  borderTop: "4px solid #0f766e",
+                  borderTop: "4px solid #0F172A",
                   borderRadius: "12px",
                   padding: "20px",
                   textAlign: "center",
@@ -385,7 +385,7 @@ export default function App() {
                   style={{
                     fontSize: "1.45rem",
                     fontWeight: 700,
-                    color: "#0f766e",
+                    color: "#0F172A",
                     marginBottom: "10px",
                     lineHeight: 1.6,
                   }}
@@ -404,7 +404,7 @@ export default function App() {
                 style={{
                   backgroundColor: cardBg,
                   border: `1px solid ${cardBorder}`,
-                  borderTop: "4px solid #0f766e",
+                  borderTop: "4px solid #0F172A",
                   borderRadius: "12px",
                   padding: "20px",
                   textAlign: "center",
@@ -415,7 +415,7 @@ export default function App() {
                   style={{
                     fontSize: "1.45rem",
                     fontWeight: 700,
-                    color: "#0f766e",
+                    color: "#0F172A",
                     marginBottom: "10px",
                     lineHeight: 1.6,
                   }}
@@ -443,7 +443,7 @@ export default function App() {
               }}
             >
               <div>
-                <h2 style={{ margin: "0 0 6px 0", fontSize: "1.2rem", color: "#0f766e" }}>
+                <h2 style={{ margin: "0 0 6px 0", fontSize: "1.2rem", color: "#0F172A" }}>
                   {t.iftarTitle}
                 </h2>
                 <p style={{ margin: 0, fontSize: "0.95rem", lineHeight: 1.6, color: mutedText }}>
@@ -452,7 +452,7 @@ export default function App() {
               </div>
 
               <div style={{ borderTop: `1px solid ${cardBorder}`, paddingTop: "16px" }}>
-                <h2 style={{ margin: "0 0 6px 0", fontSize: "1.15rem", color: "#0f766e" }}>
+                <h2 style={{ margin: "0 0 6px 0", fontSize: "1.15rem", color: "#0F172A" }}>
                   {t.needsTitle}
                 </h2>
                 <p style={{ margin: "0 0 14px 0", fontSize: "0.95rem", lineHeight: 1.6, color: mutedText }}>
@@ -464,8 +464,8 @@ export default function App() {
                       key={tag}
                       style={{
                         backgroundColor: isDarkMode ? "#0f172a" : "#f0fdfa",
-                        border: "1px solid #0f766e",
-                        color: isDarkMode ? "#5eead4" : "#0f766e",
+                        border: "1px solid #0F172A",
+                        color: isDarkMode ? "#5eead4" : "#0F172A",
                         padding: "6px 14px",
                         borderRadius: "999px",
                         fontSize: "0.85rem",
@@ -488,7 +488,7 @@ export default function App() {
                 padding: "20px 24px",
               }}
             >
-              <h2 style={{ margin: "0 0 14px 0", fontSize: "1.15rem", color: "#0f766e" }}>
+              <h2 style={{ margin: "0 0 14px 0", fontSize: "1.15rem", color: "#0F172A" }}>
                 {t.howTitle}
               </h2>
               <div
@@ -552,7 +552,7 @@ export default function App() {
                 <button
                   onClick={() => setView("donor")}
                   style={{
-                    backgroundColor: "#0f766e",
+                    backgroundColor: "#0F172A",
                     color: "#ffffff",
                     border: "none",
                     padding: "12px 18px",
@@ -611,7 +611,7 @@ export default function App() {
                 padding: "20px 24px",
               }}
             >
-              <h2 style={{ margin: "0 0 12px 0", fontSize: "1.1rem", color: "#0f766e" }}>
+              <h2 style={{ margin: "0 0 12px 0", fontSize: "1.1rem", color: "#0F172A" }}>
                 {t.feedTitle}
               </h2>
               <div style={{ display: "grid", gap: "10px" }}>
@@ -644,7 +644,7 @@ export default function App() {
                         style={{
                           fontSize: "0.75rem",
                           fontWeight: 700,
-                          color: "#166534",
+                          color: "#D97706",
                           backgroundColor: "#dcfce7",
                           padding: "2px 8px",
                           borderRadius: "999px",
@@ -662,13 +662,13 @@ export default function App() {
             <div
               style={{
                 backgroundColor: isDarkMode ? "#134e4a" : "#f0fdfa",
-                border: "1px solid #0f766e",
+                border: "1px solid #0F172A",
                 borderRadius: "12px",
                 padding: "16px 20px",
                 textAlign: "center",
                 fontSize: "0.95rem",
                 fontWeight: 600,
-                color: isDarkMode ? "#ccfbf1" : "#0f766e",
+                color: isDarkMode ? "#ccfbf1" : "#0F172A",
               }}
             >
               {t.closingMsg}
@@ -695,19 +695,19 @@ export default function App() {
         <div style={{ display: "flex", justifyContent: "center", gap: "16px", flexWrap: "wrap" }}>
           <button
             onClick={() => setView("home")}
-            style={{ background: "none", border: "none", color: "#0f766e", fontWeight: 600, cursor: "pointer" }}
+            style={{ background: "none", border: "none", color: "#0F172A", fontWeight: 600, cursor: "pointer" }}
           >
             {t.homeBtn.replace("← ", "")}
           </button>
           <button
             onClick={() => setView("donor")}
-            style={{ background: "none", border: "none", color: "#0f766e", fontWeight: 600, cursor: "pointer" }}
+            style={{ background: "none", border: "none", color: "#0F172A", fontWeight: 600, cursor: "pointer" }}
           >
             {t.donorCardTitle}
           </button>
           <button
             onClick={() => setView("admin")}
-            style={{ background: "none", border: "none", color: "#0f766e", fontWeight: 600, cursor: "pointer" }}
+            style={{ background: "none", border: "none", color: "#0F172A", fontWeight: 600, cursor: "pointer" }}
           >
             {t.adminCardTitle}
           </button>

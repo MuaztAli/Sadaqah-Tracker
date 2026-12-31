@@ -40,7 +40,7 @@ export const CampaignCard: React.FC<CampaignCardProps> = ({ campaign, onSelect }
         boxShadow: "0 1px 3px rgba(0,0,0,0.04)",
       }}
       onMouseEnter={(e) => {
-        e.currentTarget.style.borderColor = "#0f766e";
+        e.currentTarget.style.borderColor = "#0F172A";
         e.currentTarget.style.boxShadow = "0 4px 10px rgba(15,118,110,0.12)";
       }}
       onMouseLeave={(e) => {
@@ -49,7 +49,7 @@ export const CampaignCard: React.FC<CampaignCardProps> = ({ campaign, onSelect }
       }}
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px" }}>
-        <h3 style={{ margin: 0, fontSize: "1.05rem", color: "#0f766e", textDecoration: "underline" }}>
+        <h3 style={{ margin: 0, fontSize: "1.05rem", color: "#0F172A", textDecoration: "underline" }}>
           {campaign.title}
         </h3>
         <span
@@ -60,7 +60,7 @@ export const CampaignCard: React.FC<CampaignCardProps> = ({ campaign, onSelect }
             padding: "3px 8px",
             borderRadius: "999px",
             backgroundColor: campaign.status === "open" ? "#ccfbf1" : "#dcfce7",
-            color: campaign.status === "open" ? "#0f766e" : "#166534",
+            color: campaign.status === "open" ? "#0F172A" : "#D97706",
           }}
         >
           {campaign.status}
@@ -84,7 +84,7 @@ export const CampaignCard: React.FC<CampaignCardProps> = ({ campaign, onSelect }
           style={{
             height: "100%",
             width: `${pct}%`,
-            backgroundColor: "#0f766e",
+            backgroundColor: "#0F172A",
           }}
         />
       </div>
@@ -96,7 +96,7 @@ export const CampaignCard: React.FC<CampaignCardProps> = ({ campaign, onSelect }
         <span>Remaining: {remaining.toLocaleString()} ETB</span>
       </div>
 
-      <div style={{ marginTop: "10px", fontSize: "0.78rem", fontWeight: 600, color: "#0f766e" }}>
+      <div style={{ marginTop: "10px", fontSize: "0.78rem", fontWeight: 600, color: "#0F172A" }}>
         Click to view details & donate →
       </div>
     </div>

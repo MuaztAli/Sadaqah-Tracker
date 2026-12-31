@@ -83,7 +83,7 @@ export const DonorPortal: React.FC<DonorPortalProps> = () => {
       {/* Header Banner */}
       <div
         style={{
-          backgroundColor: "#0f766e",
+          backgroundColor: "#0F172A",
           color: "#ffffff",
           borderRadius: "14px",
           padding: "20px 24px",
@@ -114,7 +114,7 @@ export const DonorPortal: React.FC<DonorPortalProps> = () => {
             <div style={{ fontSize: "0.72rem", fontWeight: 700, color: "#64748b", letterSpacing: "0.04em" }}>
               {stat.label}
             </div>
-            <div style={{ fontSize: "1.25rem", fontWeight: 700, color: "#0f766e", marginTop: "4px" }}>
+            <div style={{ fontSize: "1.25rem", fontWeight: 700, color: "#0F172A", marginTop: "4px" }}>
               {stat.value}
             </div>
           </div>
@@ -190,7 +190,7 @@ export const DonorPortal: React.FC<DonorPortalProps> = () => {
                   padding: "3px 10px",
                   borderRadius: "999px",
                   backgroundColor: selectedCampaign.status === "open" ? "#ccfbf1" : "#dcfce7",
-                  color: selectedCampaign.status === "open" ? "#0f766e" : "#166534",
+                  color: selectedCampaign.status === "open" ? "#0F172A" : "#D97706",
                 }}
               >
                 {selectedCampaign.status}
@@ -239,7 +239,7 @@ export const DonorPortal: React.FC<DonorPortalProps> = () => {
 
             {/* Story / Why It's Needed */}
             <div style={{ backgroundColor: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: "10px", padding: "14px 16px" }}>
-              <div style={{ fontSize: "0.8rem", fontWeight: 700, color: "#0f766e", marginBottom: "6px" }}>
+              <div style={{ fontSize: "0.8rem", fontWeight: 700, color: "#0F172A", marginBottom: "6px" }}>
                 WHY IT IS NEEDED
               </div>
               <p style={{ margin: 0, fontSize: "0.94rem", color: "#334155", lineHeight: 1.55 }}>
@@ -249,7 +249,7 @@ export const DonorPortal: React.FC<DonorPortalProps> = () => {
 
             {/* Where to Send Money */}
             <div style={{ backgroundColor: "#f0fdfa", border: "1px solid #99f6e4", borderRadius: "10px", padding: "14px 16px" }}>
-              <div style={{ fontSize: "0.8rem", fontWeight: 700, color: "#0f766e", marginBottom: "6px" }}>
+              <div style={{ fontSize: "0.8rem", fontWeight: 700, color: "#0F172A", marginBottom: "6px" }}>
                 WHERE TO SEND YOUR DONATION
               </div>
               <div style={{ fontSize: "0.94rem", color: "#0f172a", fontWeight: 600, whiteSpace: "pre-line" }}>
@@ -261,7 +261,7 @@ export const DonorPortal: React.FC<DonorPortalProps> = () => {
             {selectedCampaign.proof_image_url && (
               <div style={{ fontSize: "0.88rem" }}>
                 <strong>Redacted Delivery Proof: </strong>
-                <a href={selectedCampaign.proof_image_url} target="_blank" rel="noreferrer" style={{ color: "#0f766e" }}>
+                <a href={selectedCampaign.proof_image_url} target="_blank" rel="noreferrer" style={{ color: "#0F172A" }}>
                   View Proof Document
                 </a>
               </div>
@@ -285,7 +285,7 @@ export const DonorPortal: React.FC<DonorPortalProps> = () => {
               style={{
                 backgroundColor: "#f0fdf4",
                 border: "1px solid #bbf7d0",
-                color: "#166534",
+                color: "#D97706",
                 padding: "14px 18px",
                 borderRadius: "10px",
                 fontWeight: 600,
@@ -322,7 +322,7 @@ export const DonorPortal: React.FC<DonorPortalProps> = () => {
           padding: "18px 20px",
         }}
       >
-        <h3 style={{ margin: "0 0 6px 0", fontSize: "1rem", color: "#0f766e" }}>
+        <h3 style={{ margin: "0 0 6px 0", fontSize: "1rem", color: "#0F172A" }}>
           Check Your Pledge Status (Anonymous)
         </h3>
         <p style={{ margin: "0 0 12px 0", fontSize: "0.85rem", color: "#64748b" }}>
@@ -347,7 +347,7 @@ export const DonorPortal: React.FC<DonorPortalProps> = () => {
             type="submit"
             disabled={checkingStatus}
             style={{
-              backgroundColor: "#0f766e",
+              backgroundColor: "#0F172A",
               color: "#ffffff",
               border: "none",
               padding: "9px 16px",
