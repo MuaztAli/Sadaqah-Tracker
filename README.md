@@ -1,29 +1,30 @@
-# Sadaqah-Tracker (Group 4) — Shiera Hack 3.0
+# Sadaqah Tracker
 
-Transparent charity & pledge tracking with receipt verification, automatic goal closure, and redacted delivery proof.
+A transparent, privacy-first campus charity and pledge-tracking web application built for students at **Jimma University** (Group 4).
 
-## Live Demo
-- Frontend: https://YOUR-FRONTEND-URL
-- Backend API: https://YOUR-RENDER-BACKEND-URL
-- Demo Admin Credentials: admin@sadaqah.ju / group4demo
+## Live Demo & Repository
+
+- **Live Website:** [https://sadaqah-tracker.onrender.com](https://sadaqah-tracker.onrender.com)
+- **GitHub Repository:** [https://github.com/MuaztAli/Sadaqah-Tracker](https://github.com/MuaztAli/Sadaqah-Tracker)
 
 ## Key Features
-- Dual-View Architecture: Separate Donor Portal and Admin Verification Dashboard.
-- Receipt Verification Flow: Donors submit pledges with transaction references and receipt uploads; admins review oldest-first pending pledges.
-- Automatic Goal Closure: Once a campaign hits 100% and is marked Delivered, new pledges are automatically disabled.
-- Redacted Delivery Proof: Verified campaigns link directly to redacted proof documents for donor trust.
-- Secured Admin Auth: Protected by an ADMIN_SECRET_TOKEN environment variable.
 
-## Run Locally
-### Backend (Python + SQLite)
-python3 backend/server.py
+- **100% Receipt-Verified:** Every pledge is reviewed by an admin before counting toward the campaign goal.
+- **Privacy-First Proof:** Donor names stay anonymous and receipts are redacted to protect student dignity.
+- **Auto-Closed Goals:** Campaigns automatically close once the target amount is reached.
+- **Trilingual Support:** Full interface support in **English (`EN`)**, **Afaan Oromoo (`OM`)**, and **Amharic (`AM`)**.
+- **Mobile-First & Responsive:** Built with a Deep Navy (`#0F172A`) and Warm Amber (`#D97706`) theme and light/dark mode toggle.
 
-### Frontend (React + Vite)
-cd frontend && npm install && npm run dev
+## Tech Stack
 
-## Group 4 Team
-- Muaz Tahir Aliyi — Team Lead & Integration
-- Hayder — Security & Auth (ADMIN_SECRET_TOKEN)
-- Abubaker — UI/UX Polish
-- Mirgan — Backend / Support
-- Remedan — Backend / Admin Verification
+- **Frontend:** React, TypeScript, Vite
+- **Hosting:** Render (Static Site)
+
+## Local Development
+
+- Run `cd frontend && npm install && npm run dev` to start the local dev server.
+- Run `cd frontend && npm run build` to build for production.
+
+---
+
+*JazakAllahu Khair for standing with your fellow students at Jimma University.*
