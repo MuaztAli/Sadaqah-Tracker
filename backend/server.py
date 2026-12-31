@@ -124,9 +124,9 @@ class SadaqahHandler(BaseHTTPRequestHandler):
                         "remaining_amount": max(0, r["target_amount"] - r["verified_amount"]),
                         "status": r["status"],
                         "proof_image_url": r["proof_image_url"],
-                        "description": r["description"],
-                        "account_info": r["account_info"],
-                        "photo_url": r["photo_url"],
+                        "description": r["description"] if "description" in r.keys() else "",
+                        "account_info": r["account_info"] if "account_info" in r.keys() else "",
+                        "photo_url": r["photo_url"] if "photo_url" in r.keys() else None,
                         "created_at": r["created_at"],
                     }
                     for r in rows
@@ -158,9 +158,9 @@ class SadaqahHandler(BaseHTTPRequestHandler):
                         "remaining_amount": max(0, r["target_amount"] - r["verified_amount"]),
                         "status": r["status"],
                         "proof_image_url": r["proof_image_url"],
-                        "description": r["description"],
-                        "account_info": r["account_info"],
-                        "photo_url": r["photo_url"],
+                        "description": r["description"] if "description" in r.keys() else "",
+                        "account_info": r["account_info"] if "account_info" in r.keys() else "",
+                        "photo_url": r["photo_url"] if "photo_url" in r.keys() else None,
                         "created_at": r["created_at"],
                     },
                 )
