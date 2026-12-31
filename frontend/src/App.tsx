@@ -222,12 +222,12 @@ export default function App() {
           zIndex: 50,
           backgroundColor: "#0F172A",
           color: "#ffffff",
-          padding: "12px 24px",
+          padding: "10px 14px",
           display: "flex",
-          flexWrap: "wrap",
+          flexWrap: "nowrap",
           alignItems: "center",
           justifyContent: "space-between",
-          gap: "12px",
+          gap: "8px",
           boxShadow: "0 2px 6px rgba(0, 0, 0, 0.12)",
         }}
       >
@@ -235,7 +235,7 @@ export default function App() {
           onClick={() => setView("home")}
           style={{ display: "flex", alignItems: "center", gap: "10px", cursor: "pointer" }}
         >
-          <span style={{ fontSize: "1.2rem", fontWeight: 700 }}>
+          <span style={{ fontSize: "0.95rem", fontWeight: 700, whiteSpace: "nowrap" }}>
             🌙 {t.brand}
           </span>
           <span
