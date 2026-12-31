@@ -92,7 +92,7 @@ const translations: Record<
     anonLabel: "Anonymous Donor",
     verifiedBadge: "Verified",
     closingMsg:
-      "Welcome to our campus family — thank you for bringing relief, dignity, and shared Iftar to fellow students.",
+      "JazakAllahu Khair for standing with your fellow students at Jimma University.",
     footerNote: "Sadaqah Tracker · Group 4 · Built for transparent, privacy-first campus charity.",
   },
   OM: {
