@@ -251,19 +251,20 @@ export default function App() {
           </span>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "6px", flexShrink: 0, flexWrap: "nowrap" }}>
           {view !== "home" && (
             <button
               onClick={() => setView("home")}
               style={{
-                background: "rgba(255,255,255,0.18)",
+                background: "rgba(255,255,255,0.14)",
                 color: "#ffffff",
-                border: "none",
-                padding: "6px 12px",
+                border: "1px solid rgba(255,255,255,0.2)",
+                padding: "5px 10px",
                 borderRadius: "6px",
-                fontSize: "0.85rem",
+                fontSize: "0.78rem",
                 fontWeight: 600,
                 cursor: "pointer",
+                whiteSpace: "nowrap",
               }}
             >
               {t.homeBtn}
@@ -274,34 +275,47 @@ export default function App() {
             value={language}
             onChange={(e) => setLanguage(e.target.value as Language)}
             style={{
-              backgroundColor: "rgba(255,255,255,0.18)",
+              backgroundColor: "rgba(255,255,255,0.14)",
               color: "#ffffff",
-              border: "none",
-              padding: "6px 10px",
+              border: "1px solid rgba(255,255,255,0.2)",
+              padding: "5px 8px",
               borderRadius: "6px",
-              fontSize: "0.85rem",
+              fontSize: "0.78rem",
+              fontWeight: 600,
               cursor: "pointer",
             }}
           >
-            <option value="EN" style={{ color: "#0f172a" }}>🌐 EN</option>
-            <option value="OM" style={{ color: "#0f172a" }}>🌐 OM</option>
-            <option value="AM" style={{ color: "#0f172a" }}>🌐 AM</option>
+            <option value="EN" style={{ color: "#0f172a" }}>EN</option>
+            <option value="OM" style={{ color: "#0f172a" }}>OM</option>
+            <option value="AM" style={{ color: "#0f172a" }}>AM</option>
           </select>
 
           <button
             onClick={() => setIsDarkMode(!isDarkMode)}
             style={{
-              background: "rgba(255,255,255,0.18)",
-              border: "none",
+              background: "rgba(255,255,255,0.14)",
+              border: "1px solid rgba(255,255,255,0.2)",
               color: "#ffffff",
-              padding: "6px 10px",
+              padding: "5px 8px",
               borderRadius: "6px",
               cursor: "pointer",
-              fontSize: "0.9rem",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
             }}
             title="Toggle Day/Night Mode"
+            aria-label="Toggle Day/Night Mode"
           >
-            {isDarkMode ? "🌙" : "☀️"}
+            {isDarkMode ? (
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
+            ) : (
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+              </svg>
+            )}
           </button>
         </div>
       </header>
@@ -324,9 +338,25 @@ export default function App() {
               <h1 style={{ margin: "0 0 8px 0", fontSize: "1.75rem", fontWeight: 700 }}>
                 {t.welcomeTitle}
               </h1>
-              <p style={{ margin: "0 auto", maxWidth: "680px", fontSize: "1rem", opacity: 0.92 }}>
+              <p style={{ margin: "0 auto 20px", maxWidth: "680px", fontSize: "1rem", opacity: 0.92, lineHeight: 1.55 }}>
                 {t.welcomeSubtitle}
               </p>
+              <button
+                onClick={() => setView("donor")}
+                style={{
+                  backgroundColor: "#D97706",
+                  color: "#ffffff",
+                  border: "none",
+                  borderRadius: "8px",
+                  padding: "11px 22px",
+                  fontSize: "0.95rem",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                  boxShadow: "0 2px 8px rgba(217, 119, 6, 0.35)",
+                }}
+              >
+                {t.donorCardBtn}
+              </button>
             </div>
 
             {/* Trust & Proof Strip */}
@@ -347,7 +377,7 @@ export default function App() {
                   style={{
                     backgroundColor: cardBg,
                     border: `1px solid ${cardBorder}`,
-                    borderLeft: "4px solid #0F172A",
+                    borderTop: "2px solid #D97706",
                     borderRadius: "10px",
                     padding: "14px 16px",
                   }}
