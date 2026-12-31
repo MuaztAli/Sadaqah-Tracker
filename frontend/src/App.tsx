@@ -145,7 +145,7 @@ const translations: Record<
   AM: {
     brand: "ሰደቃ ትራከር",
     homeBtn: "← መነሻ",
-    welcomeTitle: "እንኳን ወደ ሰደቃ ትራከር በደህና መጡ",
+    welcomeTitle: "Assalamu Alaikum Warahmatullahi Wabarakatuh",
     welcomeSubtitle:
       "ግልጽ የሆነ የበጎ አድራጎት እና የቃል ኪዳን ክትትል ከደረሰኝ ማረጋገጫ፣ ራስ-ሰር የግብ መዝጊያ እና የደረሰ ማረጋገጫ ጋር።",
     trust1Title: "በደረሰኝ የተረጋገጠ",
