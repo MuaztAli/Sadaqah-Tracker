@@ -370,114 +370,107 @@ export default function App() {
                 gap: "16px",
               }}
             >
-              <div
-                style={{
-                  backgroundColor: cardBg,
-                  border: `1px solid ${cardBorder}`,
-                  borderTop: "4px solid #0F172A",
-                  borderRadius: "12px",
-                  padding: "20px",
-                  textAlign: "center",
-                }}
-              >
+                {/* Card 1: Sadaqah Hadith + Campus Challenges */}
                 <div
-                  dir="rtl"
                   style={{
-                    fontSize: "1.45rem",
-                    fontWeight: 700,
-                    color: "#0F172A",
-                    marginBottom: "10px",
-                    lineHeight: 1.6,
+                    backgroundColor: cardBg,
+                    border: `1px solid ${cardBorder}`,
+                    borderTop: "4px solid #0F172A",
+                    borderRadius: "14px",
+                    padding: "24px",
+                    display: "grid",
+                    gap: "16px",
                   }}
                 >
-                  «مَا نَقَصَتْ صَدَقَةٌ مِنْ مَالٍ»
-                </div>
-                <div style={{ fontSize: "0.95rem", fontStyle: "italic", marginBottom: "6px" }}>
-                  {t.hadith1Translation}
-                </div>
-                <div style={{ fontSize: "0.8rem", color: mutedText, fontWeight: 600 }}>
-                  {t.hadith1Source}
-                </div>
-              </div>
-
-              <div
-                style={{
-                  backgroundColor: cardBg,
-                  border: `1px solid ${cardBorder}`,
-                  borderTop: "4px solid #0F172A",
-                  borderRadius: "12px",
-                  padding: "20px",
-                  textAlign: "center",
-                }}
-              >
-                <div
-                  dir="rtl"
-                  style={{
-                    fontSize: "1.45rem",
-                    fontWeight: 700,
-                    color: "#0F172A",
-                    marginBottom: "10px",
-                    lineHeight: 1.6,
-                  }}
-                >
-                  «مَنْ فَطَّرَ صَائِمًا كَانَ لَهُ مِثْلُ أَجْرِهِ»
-                </div>
-                <div style={{ fontSize: "0.95rem", fontStyle: "italic", marginBottom: "6px" }}>
-                  {t.hadith2Translation}
-                </div>
-                <div style={{ fontSize: "0.8rem", color: mutedText, fontWeight: 600 }}>
-                  {t.hadith2Source}
-                </div>
-              </div>
-            </div>
-
-            {/* Campus Iftar & Challenges Section */}
-            <div
-              style={{
-                backgroundColor: cardBg,
-                border: `1px solid ${cardBorder}`,
-                borderRadius: "14px",
-                padding: "24px",
-                display: "grid",
-                gap: "16px",
-              }}
-            >
-              <div>
-                <h2 style={{ margin: "0 0 6px 0", fontSize: "1.2rem", color: "#0F172A" }}>
-                  {t.iftarTitle}
-                </h2>
-                <p style={{ margin: 0, fontSize: "0.95rem", lineHeight: 1.6, color: mutedText }}>
-                  {t.iftarBody}
-                </p>
-              </div>
-
-              <div style={{ borderTop: `1px solid ${cardBorder}`, paddingTop: "16px" }}>
-                <h2 style={{ margin: "0 0 6px 0", fontSize: "1.15rem", color: "#0F172A" }}>
-                  {t.needsTitle}
-                </h2>
-                <p style={{ margin: "0 0 14px 0", fontSize: "0.95rem", lineHeight: 1.6, color: mutedText }}>
-                  {t.needsBody}
-                </p>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
-                  {[t.tagHealth, t.tagTransport, t.tagIftar].map((tag) => (
-                    <span
-                      key={tag}
+                  <div style={{ textAlign: "center" }}>
+                    <div
+                      dir="rtl"
                       style={{
-                        backgroundColor: isDarkMode ? "#0f172a" : "#f0fdfa",
-                        border: "1px solid #0F172A",
-                        color: isDarkMode ? "#5eead4" : "#0F172A",
-                        padding: "6px 14px",
-                        borderRadius: "999px",
-                        fontSize: "0.85rem",
-                        fontWeight: 600,
+                        fontSize: "1.45rem",
+                        fontWeight: 700,
+                        color: isDarkMode ? "#f8fafc" : "#0F172A",
+                        marginBottom: "10px",
+                        lineHeight: 1.6,
                       }}
                     >
-                      {tag}
-                    </span>
-                  ))}
+                      «مَا نَقَصَتْ صَدَقَةٌ مِنْ مَالٍ»
+                    </div>
+                    <div style={{ fontSize: "0.95rem", fontStyle: "italic", marginBottom: "6px" }}>
+                      {t.hadith1Translation}
+                    </div>
+                    <div style={{ fontSize: "0.8rem", color: mutedText, fontWeight: 600 }}>
+                      {t.hadith1Source}
+                    </div>
+                  </div>
+                  <div style={{ borderTop: `1px solid ${cardBorder}`, paddingTop: "16px" }}>
+                    <h2 style={{ margin: "0 0 6px 0", fontSize: "1.15rem", color: isDarkMode ? "#f8fafc" : "#0F172A" }}>
+                      {t.needsTitle}
+                    </h2>
+                    <p style={{ margin: "0 0 14px 0", fontSize: "0.95rem", lineHeight: 1.6, color: mutedText }}>
+                      {t.needsBody}
+                    </p>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
+                      {[t.tagHealth, t.tagTransport, t.tagIftar].map((tag) => (
+                        <span
+                          key={tag}
+                          style={{
+                            backgroundColor: isDarkMode ? "#0f172a" : "#f0fdfa",
+                            border: "1px solid #0F172A",
+                            color: isDarkMode ? "#5eead4" : "#0F172A",
+                            padding: "6px 14px",
+                            borderRadius: "999px",
+                            fontSize: "0.85rem",
+                            fontWeight: 600,
+                          }}
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
+
+                {/* Card 2: Iftar Hadith + One Campus Family */}
+                <div
+                  style={{
+                    backgroundColor: cardBg,
+                    border: `1px solid ${cardBorder}`,
+                    borderTop: "4px solid #D97706",
+                    borderRadius: "14px",
+                    padding: "24px",
+                    display: "grid",
+                    gap: "16px",
+                  }}
+                >
+                  <div style={{ textAlign: "center" }}>
+                    <div
+                      dir="rtl"
+                      style={{
+                        fontSize: "1.45rem",
+                        fontWeight: 700,
+                        color: isDarkMode ? "#f8fafc" : "#0F172A",
+                        marginBottom: "10px",
+                        lineHeight: 1.6,
+                      }}
+                    >
+                      «مَنْ فَطَّرَ صَائِمًا كَانَ لَهُ مِثْلُ أَجْرِهِ»
+                    </div>
+                    <div style={{ fontSize: "0.95rem", fontStyle: "italic", marginBottom: "6px" }}>
+                      {t.hadith2Translation}
+                    </div>
+                    <div style={{ fontSize: "0.8rem", color: mutedText, fontWeight: 600 }}>
+                      {t.hadith2Source}
+                    </div>
+                  </div>
+                  <div style={{ borderTop: `1px solid ${cardBorder}`, paddingTop: "16px" }}>
+                    <h2 style={{ margin: "0 0 6px 0", fontSize: "1.2rem", color: isDarkMode ? "#f8fafc" : "#0F172A" }}>
+                      {t.iftarTitle}
+                    </h2>
+                    <p style={{ margin: 0, fontSize: "0.95rem", lineHeight: 1.6, color: mutedText }}>
+                      {t.iftarBody}
+                    </p>
+                  </div>
+                </div>
 
             {/* How It Works (3 Steps) */}
             <div
