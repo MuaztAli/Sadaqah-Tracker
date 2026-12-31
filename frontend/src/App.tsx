@@ -669,7 +669,8 @@ export default function App() {
                           fontSize: "0.75rem",
                           fontWeight: 700,
                           color: "#D97706",
-                          backgroundColor: "#dcfce7",
+                          color: "#059669",
+                          backgroundColor: "#ecfdf5",
                           padding: "2px 8px",
                           borderRadius: "999px",
                         }}
