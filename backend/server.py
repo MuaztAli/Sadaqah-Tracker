@@ -132,8 +132,7 @@ class SadaqahHandler(BaseHTTPRequestHandler):
                     for r in rows
                 ]
                 return self._send_json(200, {"campaigns": campaigns})
-            except Exception as e:
-            import traceback; traceback.print_exc()
+            except Exception:
                 return self._error(500, "SERVER_ERROR", "Failed to load campaigns.")
             finally:
                 conn.close()
@@ -212,8 +211,7 @@ class SadaqahHandler(BaseHTTPRequestHandler):
         if path == "/api/admin/login":
             try:
                 body = self._read_json()
-            except Exception as e:
-            import traceback; traceback.print_exc()
+            except Exception:
                 return self._error(400, "VALIDATION_ERROR", "Invalid JSON body.")
             email = str(body.get("email", "")).strip().lower()
             password = str(body.get("password", ""))
@@ -242,8 +240,7 @@ class SadaqahHandler(BaseHTTPRequestHandler):
                 return self._error(401, "UNAUTHORIZED", "Missing or invalid admin token.")
             try:
                 body = self._read_json()
-            except Exception as e:
-            import traceback; traceback.print_exc()
+            except Exception:
                 return self._error(400, "VALIDATION_ERROR", "Invalid JSON body.")
             title = str(body.get("title", "")).strip()
             category = str(body.get("category", "")).strip()
@@ -402,8 +399,7 @@ class SadaqahHandler(BaseHTTPRequestHandler):
             cid = int(mc.group(1))
             try:
                 body = self._read_json()
-            except Exception as e:
-            import traceback; traceback.print_exc()
+            except Exception:
                 return self._error(400, "VALIDATION_ERROR", "Invalid JSON body.")
             conn = get_conn()
             try:
@@ -430,8 +426,7 @@ class SadaqahHandler(BaseHTTPRequestHandler):
             pid = int(m.group(1))
             try:
                 body = self._read_json()
-            except Exception as e:
-            import traceback; traceback.print_exc()
+            except Exception:
                 return self._error(400, "VALIDATION_ERROR", "Invalid JSON body.")
             action = body.get("action", "")
             reason = str(body.get("reason") or "").strip()
