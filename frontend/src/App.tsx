@@ -576,13 +576,13 @@ export default function App() {
                 <button
                   onClick={() => setView("donor")}
                   style={{
-                    backgroundColor: "#0F172A",
+                    backgroundColor: "#D97706",
                     color: "#ffffff",
                     border: "none",
                     padding: "12px 18px",
                     borderRadius: "8px",
                     fontSize: "0.95rem",
-                    fontWeight: 600,
+                    fontWeight: 700,
                     cursor: "pointer",
                   }}
                 >
@@ -611,12 +611,12 @@ export default function App() {
                 <button
                   onClick={() => setView("admin")}
                   style={{
-                    backgroundColor: isDarkMode ? "#334155" : "#0f172a",
-                    color: "#ffffff",
-                    border: "none",
+                    backgroundColor: "transparent",
+                    color: isDarkMode ? "#e2e8f0" : "#0F172A",
+                    border: `1px solid ${cardBorder}`,
                     padding: "12px 18px",
                     borderRadius: "8px",
-                    fontSize: "0.95rem",
+                    fontSize: "0.92rem",
                     fontWeight: 600,
                     cursor: "pointer",
                   }}
@@ -635,7 +635,7 @@ export default function App() {
                 padding: "20px 24px",
               }}
             >
-              <h2 style={{ margin: "0 0 12px 0", fontSize: "1.1rem", color: "#0F172A" }}>
+              <h2 style={{ margin: "0 0 12px 0", fontSize: "1.1rem", color: isDarkMode ? "#f8fafc" : "#0F172A" }}>
                 {t.feedTitle}
               </h2>
               <div style={{ display: "grid", gap: "10px" }}>
