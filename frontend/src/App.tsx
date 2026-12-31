@@ -51,7 +51,7 @@ const translations: Record<
   EN: {
     brand: "Sadaqah Tracker",
     homeBtn: "← Home",
-    welcomeTitle: "Welcome to Sadaqah Tracker",
+    welcomeTitle: "Assalamu Alaikum Warahmatullahi Wabarakatuh",
     welcomeSubtitle:
       "Transparent charity & pledge tracking with receipt verification, automatic goal closure, and redacted delivery proof.",
     trust1Title: "100% Receipt-Verified",
