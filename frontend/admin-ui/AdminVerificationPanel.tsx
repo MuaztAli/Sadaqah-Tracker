@@ -1,443 +1,366 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
-import {
-  adminLogin,
-  getCampaigns,
-  getPendingPledges,
-  markCampaignDelivered,
-  reviewPledge,
-} from "../src/services/api";
-import type { Campaign, CampaignStatus, Pledge } from "../src/types/api";
+import React, { useEffect, useState } from "react";
 import { ProtectedReceiptImage } from "./ProtectedReceiptImage";
 
-const TOKEN_STORAGE_KEY = "sadaqah_admin_token";
+const API_BASE = "http://localhost:8000";
 
-export function formatCampaignStatus(status: CampaignStatus): string {
-  return status === "delivered" ? "Delivered / Confirmed" : status;
+interface Campaign {
+  id: number;
+  title: string;
+  category: string;
+  target_amount: number;
+  verified_amount: number;
+  status: string;
+  description?: string | null;
+  account_info?: string | null;
+  photo_url?: string | null;
 }
 
-function getErrorInfo(err: unknown, fallback: string): { status?: number; text: string } {
-  if (err && typeof err === "object") {
-    const record = err as { status?: number; code?: string; message?: string };
-    const text =
-      record.code && record.message
-        ? `${record.code}: ${record.message}`
-        : record.message || fallback;
-    return record.status !== undefined ? { status: record.status, text } : { text };
-  }
-  return { text: fallback };
+interface PendingPledge {
+  id: number;
+  campaign_id: number;
+  amount: number;
+  reference_number: string;
+  receipt_url: string;
+  is_anonymous: number;
+  campaign_status?: string;
 }
 
-export function AdminVerificationPanel() {
-  const [token, setToken] = useState<string>(() => sessionStorage.getItem(TOKEN_STORAGE_KEY) || "");
+export const AdminVerificationPanel: React.FC = () => {
+  const [token, setToken] = useState<string>(() => localStorage.getItem("admin_token") || "");
   const [email, setEmail] = useState("admin@sadaqah.ju");
   const [password, setPassword] = useState("");
-  const [campaigns, setCampaigns] = useState<Campaign[]>([]);
-  const [pledges, setPledges] = useState<Pledge[]>([]);
-  const [activeReceiptId, setActiveReceiptId] = useState<number | null>(null);
-  const [busyKey, setBusyKey] = useState<string | null>(null);
-  const [banner, setBanner] = useState<{ type: "error" | "info"; text: string } | null>(null);
+  const [loginError, setLoginError] = useState<string | null>(null);
 
-  const loadAdminData = useCallback(async (authToken: string) => {
-    const [campaignsRes, pledgesRes] = await Promise.all([
-      getCampaigns(),
-      getPendingPledges(authToken),
-    ]);
-    setCampaigns(campaignsRes.campaigns);
-    setPledges(pledgesRes.pledges);
-  }, []);
+  const [campaigns, setCampaigns] = useState<Campaign[]>([]);
+  const [pending, setPending] = useState<PendingPledge[]>([]);
+  const [message, setMessage] = useState<string | null>(null);
+
+  // Create campaign form
+  const [newTitle, setNewTitle] = useState("");
+  const [newCategory, setNewCategory] = useState("medical");
+  const [newTarget, setNewTarget] = useState("");
+  const [newDesc, setNewDesc] = useState("");
+  const [newAccount, setNewAccount] = useState("");
+  const [newPhoto, setNewPhoto] = useState("");
+
+  // Edit campaign state
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editDesc, setEditDesc] = useState("");
+  const [editAccount, setEditAccount] = useState("");
+  const [editPhoto, setEditPhoto] = useState("");
+
+  // Reject reason state
+  const [rejectingId, setRejectingId] = useState<number | null>(null);
+  const [rejectReason, setRejectReason] = useState("Unclear / blurry receipt");
+  const [customReason, setCustomReason] = useState("");
+
+  const loadData = async (activeToken = token) => {
+    try {
+      const cRes = await fetch(`${API_BASE}/api/campaigns`);
+      const cData = await cRes.json();
+      setCampaigns(Array.isArray(cData) ? cData : cData.campaigns || cData.data || []);
+
+      if (activeToken) {
+        const pRes = await fetch(`${API_BASE}/api/admin/pledges?status=pending`, {
+          headers: { Authorization: `Bearer ${activeToken}` },
+        });
+        if (pRes.status === 401) {
+          localStorage.removeItem("admin_token");
+          setToken("");
+          return;
+        }
+        const pData = await pRes.json();
+        setPending(Array.isArray(pData) ? pData : pData.pledges || pData.data || []);
+      }
+    } catch {
+      setMessage("Could not reach backend on http://localhost:8000.");
+    }
+  };
 
   useEffect(() => {
-    if (!token) return;
-    loadAdminData(token).catch((err: unknown) => {
-      const info = getErrorInfo(err, "Failed to load admin data.");
-      if (info.status === 401) {
-        sessionStorage.removeItem(TOKEN_STORAGE_KEY);
-        setToken("");
-        setBanner({ type: "error", text: "Session expired or invalid token. Please log in again." });
-      } else {
-        setBanner({ type: "error", text: info.text });
-      }
-    });
-  }, [token, loadAdminData]);
+    if (token) loadData(token);
+  }, [token]);
 
-  async function handleLogin(e: FormEvent) {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    setBusyKey("login");
-    setBanner(null);
+    setLoginError(null);
     try {
-      const res = await adminLogin(email.trim(), password);
-      sessionStorage.setItem(TOKEN_STORAGE_KEY, res.token);
-      setToken(res.token);
-      setPassword("");
-      setBanner({ type: "info", text: `Signed in as ${res.admin.name} (${res.admin.role}).` });
-    } catch (err: unknown) {
-      const info = getErrorInfo(err, "Login failed.");
-      setBanner({ type: "error", text: info.text });
-    } finally {
-      setBusyKey(null);
+      const res = await fetch(`${API_BASE}/api/admin/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setLoginError(data?.error?.message || "Invalid credentials.");
+        return;
+      }
+      const t = data.token || data.access_token || "";
+      localStorage.setItem("admin_token", t);
+      setToken(t);
+    } catch {
+      setLoginError("Failed to connect to backend.");
     }
-  }
+  };
 
-  function handleLogout() {
-    sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+  const handleLogout = () => {
+    localStorage.removeItem("admin_token");
     setToken("");
-    setPledges([]);
-    setActiveReceiptId(null);
-    setBanner({ type: "info", text: "Signed out." });
-  }
+  };
 
-  async function handleReview(pledgeId: number, action: "approve" | "reject") {
-    if (!token) return;
-    setBusyKey(`pledge-${pledgeId}`);
-    setBanner(null);
-    try {
-      const res = await reviewPledge(pledgeId, action, token);
-      await loadAdminData(token);
-      setActiveReceiptId((prev) => (prev === pledgeId ? null : prev));
-      setBanner({
-        type: "info",
-        text: `Pledge #${pledgeId} ${res.pledge.status}. Campaign #${res.campaign.id} is now ${res.campaign.verified_amount}/${res.campaign.target_amount} ETB (${formatCampaignStatus(res.campaign.status)}).`,
-      });
-    } catch (err: unknown) {
-      const info = getErrorInfo(err, "Could not review pledge.");
-      setBanner({ type: "error", text: info.text });
-    } finally {
-      setBusyKey(null);
+  const handleCreateCampaign = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setMessage(null);
+    const targetNum = parseInt(newTarget, 10);
+    if (!newTitle.trim() || !targetNum || targetNum <= 0) {
+      setMessage("Please enter a valid title and positive goal amount.");
+      return;
     }
-  }
-
-  async function handleDeliver(campaignId: number) {
-    if (!token) return;
-    setBusyKey(`deliver-${campaignId}`);
-    setBanner(null);
-    try {
-      await markCampaignDelivered(campaignId, token);
-      await loadAdminData(token);
-      setBanner({
-        type: "info",
-        text: `Campaign #${campaignId} marked as Delivered / Confirmed.`,
-      });
-    } catch (err: unknown) {
-      const info = getErrorInfo(err, "Could not mark campaign delivered.");
-      setBanner({ type: "error", text: info.text });
-    } finally {
-      setBusyKey(null);
+    const res = await fetch(`${API_BASE}/api/admin/campaigns`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({
+        title: newTitle.trim(),
+        category: newCategory,
+        target_amount: targetNum,
+        description: newDesc.trim(),
+        account_info: newAccount.trim(),
+        photo_url: newPhoto.trim(),
+      }),
+    });
+    if (res.ok) {
+      setNewTitle("");
+      setNewTarget("");
+      setNewDesc("");
+      setNewAccount("");
+      setNewPhoto("");
+      setMessage("New campaign posted!");
+      loadData();
+    } else {
+      const d = await res.json().catch(() => ({}));
+      setMessage(d?.error?.message || "Could not create campaign.");
     }
+  };
+
+  const startEdit = (c: Campaign) => {
+    setEditingId(c.id);
+    setEditDesc(c.description || "");
+    setEditAccount(c.account_info || "");
+    setEditPhoto(c.photo_url || "");
+  };
+
+  const handleSaveEdit = async (id: number) => {
+    const res = await fetch(`${API_BASE}/api/admin/campaigns/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({
+        description: editDesc.trim(),
+        account_info: editAccount.trim(),
+        photo_url: editPhoto.trim(),
+      }),
+    });
+    if (res.ok) {
+      setEditingId(null);
+      setMessage("Campaign updated!");
+      loadData();
+    } else {
+      setMessage("Failed to update campaign.");
+    }
+  };
+
+  const handleDeliver = async (id: number) => {
+    const res = await fetch(`${API_BASE}/api/admin/campaigns/${id}/deliver`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (res.ok) {
+      setMessage("Campaign marked as delivered.");
+      loadData();
+    }
+  };
+
+  const handleApprove = async (id: number) => {
+    const res = await fetch(`${API_BASE}/api/admin/pledges/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ action: "approve" }),
+    });
+    if (res.ok) {
+      setMessage(`Pledge #${id} approved.`);
+      loadData();
+    }
+  };
+
+  const handleConfirmReject = async (id: number) => {
+    const reason = rejectReason === "Other" ? customReason.trim() : rejectReason;
+    const res = await fetch(`${API_BASE}/api/admin/pledges/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ action: "reject", reason }),
+    });
+    if (res.ok) {
+      setRejectingId(null);
+      setCustomReason("");
+      setMessage(`Pledge #${id} rejected.`);
+      loadData();
+    }
+  };
+
+  if (!token) {
+    return (
+      <div style={{ maxWidth: "400px", margin: "40px auto", background: "#fff", padding: "24px", borderRadius: "12px", border: "1px solid #e2e8f0" }}>
+        <h2 style={{ marginTop: 0, color: "#0f766e" }}>Admin Sign In</h2>
+        <form onSubmit={handleLogin} style={{ display: "grid", gap: "12px" }}>
+          <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" style={{ padding: "9px 12px", borderRadius: "8px", border: "1px solid #cbd5e1" }} />
+          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" style={{ padding: "9px 12px", borderRadius: "8px", border: "1px solid #cbd5e1" }} />
+          {loginError && <div style={{ color: "#b91c1c", fontSize: "0.88rem" }}>{loginError}</div>}
+          <button type="submit" style={{ background: "#0f766e", color: "#fff", border: "none", padding: "10px", borderRadius: "8px", fontWeight: 600, cursor: "pointer" }}>Log In</button>
+        </form>
+      </div>
+    );
   }
 
-  const totalVerified = campaigns.reduce((sum, c) => sum + c.verified_amount, 0);
+  const totalVerified = campaigns.reduce((s, c) => s + (c.verified_amount || 0), 0);
   const deliveredCount = campaigns.filter((c) => c.status === "delivered").length;
 
-  const cardStyle: React.CSSProperties = {
-    backgroundColor: "#ffffff",
-    border: "1px solid #e5e7eb",
-    borderRadius: "10px",
-    padding: "16px",
-    boxShadow: "0 1px 2px rgba(0, 0, 0, 0.03)",
-  };
-
-  const primaryBtn: React.CSSProperties = {
-    padding: "8px 14px",
-    borderRadius: "6px",
-    border: "none",
-    backgroundColor: "#0f766e",
-    color: "#ffffff",
-    fontWeight: 600,
-    cursor: "pointer",
-    fontSize: "0.9rem",
-  };
-
-  const secondaryBtn: React.CSSProperties = {
-    padding: "8px 14px",
-    borderRadius: "6px",
-    border: "1px solid #d1d5db",
-    backgroundColor: "#ffffff",
-    color: "#374151",
-    fontWeight: 600,
-    cursor: "pointer",
-    fontSize: "0.9rem",
-  };
-
   return (
-    <section
-      style={{
-        maxWidth: "1000px",
-        margin: "0 auto",
-        padding: "8px 0",
-        display: "grid",
-        gap: "20px",
-        boxSizing: "border-box",
-      }}
-    >
-      <header style={{ display: "flex", flexWrap: "wrap", gap: "12px", justifyContent: "space-between", alignItems: "center" }}>
+    <div style={{ display: "grid", gap: "20px" }}>
+      <div style={{ background: "#0f766e", color: "#fff", borderRadius: "14px", padding: "18px 22px", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px" }}>
         <div>
-          <h2 style={{ margin: "0 0 4px", fontSize: "clamp(1.35rem, 3.5vw, 1.75rem)", color: "#111827" }}>
-            Admin Verification Dashboard
-          </h2>
-          <p style={{ margin: 0, color: "#4b5563", fontSize: "0.95rem" }}>
-            Live Pledge Review &amp; Campaign Delivery (Group 4)
-          </p>
+          <h2 style={{ margin: 0 }}>Admin Verification Dashboard</h2>
+          <div style={{ fontSize: "0.88rem", opacity: 0.9 }}>Post campaigns, edit details, verify pledges, and mark deliveries.</div>
         </div>
-        {token && (
-          <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-            <button type="button" style={secondaryBtn} onClick={() => loadAdminData(token)} disabled={busyKey !== null}>
-              Refresh Queue
-            </button>
-            <button type="button" style={{ ...secondaryBtn, color: "#b91c1c", borderColor: "#fecaca" }} onClick={handleLogout}>
-              Log Out
-            </button>
-          </div>
-        )}
-      </header>
+        <div style={{ display: "flex", gap: "8px" }}>
+          <button onClick={() => loadData()} style={{ background: "#fff", color: "#0f766e", border: "none", padding: "7px 12px", borderRadius: "8px", fontWeight: 600, cursor: "pointer" }}>Refresh Queue</button>
+          <button onClick={handleLogout} style={{ background: "rgba(255,255,255,0.2)", color: "#fff", border: "1px solid rgba(255,255,255,0.4)", padding: "7px 12px", borderRadius: "8px", fontWeight: 600, cursor: "pointer" }}>Log Out</button>
+        </div>
+      </div>
 
-      {banner && (
-        <div
-          role="alert"
-          style={{
-            padding: "12px 16px",
-            borderRadius: "8px",
-            border: "1px solid",
-            fontSize: "0.95rem",
-            backgroundColor: banner.type === "error" ? "#fef2f2" : "#f0fdf4",
-            borderColor: banner.type === "error" ? "#fecaca" : "#bbf7d0",
-            color: banner.type === "error" ? "#991b1b" : "#166534",
-          }}
-        >
-          {banner.text}
+      {message && (
+        <div style={{ background: "#f0fdfa", border: "1px solid #99f6e4", color: "#0f766e", padding: "10px 14px", borderRadius: "8px", fontWeight: 600 }}>
+          {message}
         </div>
       )}
 
-      {!token ? (
-        <form
-          onSubmit={handleLogin}
-          style={{
-            ...cardStyle,
-            display: "grid",
-            gap: "14px",
-            maxWidth: "400px",
-            width: "100%",
-            boxSizing: "border-box",
-          }}
-        >
-          <h3 style={{ margin: 0, fontSize: "1.1rem", color: "#111827" }}>Admin Sign In</h3>
-          <label style={{ display: "grid", gap: "6px", fontSize: "0.9rem", fontWeight: 500, color: "#374151" }}>
-            Admin Email
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              style={{
-                padding: "10px 12px",
-                borderRadius: "6px",
-                border: "1px solid #d1d5db",
-                fontSize: "0.95rem",
-              }}
-            />
-          </label>
-          <label style={{ display: "grid", gap: "6px", fontSize: "0.9rem", fontWeight: 500, color: "#374151" }}>
-            Password
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              style={{
-                padding: "10px 12px",
-                borderRadius: "6px",
-                border: "1px solid #d1d5db",
-                fontSize: "0.95rem",
-              }}
-            />
-          </label>
-          <button
-            type="submit"
-            disabled={busyKey === "login"}
-            style={{ ...primaryBtn, padding: "10px 16px", opacity: busyKey === "login" ? 0.7 : 1 }}
-          >
-            {busyKey === "login" ? "Signing in..." : "Admin Login"}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "12px" }}>
+        <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: "10px", padding: "14px" }}>
+          <div style={{ fontSize: "0.75rem", color: "#64748b", fontWeight: 700 }}>Total Verified</div>
+          <div style={{ fontSize: "1.2rem", fontWeight: 700, color: "#0f766e" }}>{totalVerified.toLocaleString()} ETB</div>
+        </div>
+        <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: "10px", padding: "14px" }}>
+          <div style={{ fontSize: "0.75rem", color: "#64748b", fontWeight: 700 }}>Pending</div>
+          <div style={{ fontSize: "1.2rem", fontWeight: 700 }}>{pending.length} pledges</div>
+        </div>
+        <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: "10px", padding: "14px" }}>
+          <div style={{ fontSize: "0.75rem", color: "#64748b", fontWeight: 700 }}>Delivered</div>
+          <div style={{ fontSize: "1.2rem", fontWeight: 700 }}>{deliveredCount}</div>
+        </div>
+      </div>
+
+      {/* POST NEW CAMPAIGN */}
+      <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: "12px", padding: "18px" }}>
+        <h3 style={{ marginTop: 0, color: "#0f766e" }}>Post New Campaign</h3>
+        <form onSubmit={handleCreateCampaign} style={{ display: "grid", gap: "10px" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr", gap: "10px" }}>
+            <input value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder="Campaign title" style={{ padding: "8px 10px", borderRadius: "8px", border: "1px solid #cbd5e1" }} />
+            <select value={newCategory} onChange={(e) => setNewCategory(e.target.value)} style={{ padding: "8px 10px", borderRadius: "8px", border: "1px solid #cbd5e1" }}>
+              <option value="medical">medical</option>
+              <option value="food">food</option>
+              <option value="transport">transport</option>
+              <option value="other">other</option>
+            </select>
+            <input type="number" value={newTarget} onChange={(e) => setNewTarget(e.target.value)} placeholder="Goal (ETB)" style={{ padding: "8px 10px", borderRadius: "8px", border: "1px solid #cbd5e1" }} />
+          </div>
+          <textarea value={newDesc} onChange={(e) => setNewDesc(e.target.value)} placeholder="Why is this needed? (Short story for donors)" rows={2} style={{ padding: "8px 10px", borderRadius: "8px", border: "1px solid #cbd5e1" }} />
+          <input value={newAccount} onChange={(e) => setNewAccount(e.target.value)} placeholder="Receiving Account (e.g., CBE: 1000123456789 / Telebirr: 09...)" style={{ padding: "8px 10px", borderRadius: "8px", border: "1px solid #cbd5e1" }} />
+          <input value={newPhoto} onChange={(e) => setNewPhoto(e.target.value)} placeholder="Optional photo URL (automatically blurred for privacy)" style={{ padding: "8px 10px", borderRadius: "8px", border: "1px solid #cbd5e1" }} />
+          <button type="submit" style={{ width: "fit-content", background: "#0f766e", color: "#fff", border: "none", padding: "9px 16px", borderRadius: "8px", fontWeight: 600, cursor: "pointer" }}>
+            Post Campaign
           </button>
         </form>
-      ) : (
-        <>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
-              gap: "12px",
-            }}
-          >
-            <div style={cardStyle}>
-              <div style={{ fontSize: "0.8rem", color: "#6b7280", marginBottom: "4px" }}>Total Verified</div>
-              <div style={{ fontSize: "1.25rem", fontWeight: 700, color: "#111827" }}>
-                {totalVerified.toLocaleString()} ETB
-              </div>
-            </div>
-            <div style={cardStyle}>
-              <div style={{ fontSize: "0.8rem", color: "#6b7280", marginBottom: "4px" }}>Pending</div>
-              <div style={{ fontSize: "1.25rem", fontWeight: 700, color: "#111827" }}>
-                {pledges.length} {pledges.length === 1 ? "pledge" : "pledges"}
-              </div>
-            </div>
-            <div style={cardStyle}>
-              <div style={{ fontSize: "0.8rem", color: "#6b7280", marginBottom: "4px" }}>Status</div>
-              <div style={{ fontSize: "1.25rem", fontWeight: 700, color: "#0f766e" }}>
-                {deliveredCount} Delivered
-              </div>
-            </div>
-          </div>
+      </div>
 
-          <div style={{ display: "grid", gap: "10px" }}>
-            <h3 style={{ margin: 0, fontSize: "1.1rem", color: "#1f2937" }}>Campaign Delivery Controls</h3>
-            {campaigns.length === 0 ? (
-              <div style={{ ...cardStyle, color: "#6b7280" }}>No campaigns loaded yet.</div>
-            ) : (
-              campaigns.map((c) => {
-                const isDelivered = c.status === "delivered";
-                const canDeliver = c.status === "closed" && busyKey !== `deliver-${c.id}`;
-                return (
-                  <div
-                    key={c.id}
-                    style={{
-                      ...cardStyle,
-                      display: "flex",
-                      flexWrap: "wrap",
-                      gap: "12px",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                    }}
-                  >
-                    <div>
-                      <div style={{ fontWeight: 600, color: "#111827", marginBottom: "4px" }}>
-                        #{c.id} {c.title}
-                      </div>
-                      <div style={{ fontSize: "0.875rem", color: "#4b5563" }}>
-                        Goal: {c.verified_amount.toLocaleString()} / {c.target_amount.toLocaleString()} ETB
-                      </div>
-                    </div>
-                    <div style={{ display: "flex", gap: "10px", alignItems: "center", flexWrap: "wrap" }}>
-                      <span
-                        style={{
-                          padding: "4px 10px",
-                          borderRadius: "999px",
-                          fontSize: "0.75rem",
-                          fontWeight: 600,
-                          textTransform: "uppercase",
-                          backgroundColor: isDelivered ? "#d1fae5" : "#e5e7eb",
-                          color: isDelivered ? "#065f46" : "#374151",
-                        }}
-                      >
-                        {formatCampaignStatus(c.status)}
-                      </span>
-                      <button
-                        type="button"
-                        disabled={!canDeliver}
-                        onClick={() => handleDeliver(c.id)}
-                        style={{
-                          ...primaryBtn,
-                          backgroundColor: isDelivered ? "#6ee7b7" : canDeliver ? "#0f766e" : "#d1d5db",
-                          color: isDelivered ? "#065f46" : "#ffffff",
-                          cursor: canDeliver ? "pointer" : "not-allowed",
-                        }}
-                      >
-                        {isDelivered ? "Marked Delivered" : "Mark Delivered"}
-                      </button>
-                    </div>
-                  </div>
-                );
-              })
+      {/* CAMPAIGNS LIST WITH EDIT & DELIVER */}
+      <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: "12px", padding: "18px", display: "grid", gap: "12px" }}>
+        <h3 style={{ margin: 0 }}>Campaign Controls (Edit & Mark Delivered)</h3>
+        {campaigns.map((c) => (
+          <div key={c.id} style={{ border: "1px solid #e2e8f0", borderRadius: "10px", padding: "14px", display: "grid", gap: "8px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px" }}>
+              <div>
+                <strong>#{c.id} {c.title}</strong>
+                <div style={{ fontSize: "0.84rem", color: "#64748b" }}>
+                  Goal: {c.verified_amount.toLocaleString()} / {c.target_amount.toLocaleString()} ETB · Status: <strong>{c.status.toUpperCase()}</strong>
+                </div>
+              </div>
+              <div style={{ display: "flex", gap: "8px" }}>
+                <button onClick={() => startEdit(c)} style={{ background: "#e2e8f0", border: "none", padding: "6px 12px", borderRadius: "6px", fontWeight: 600, cursor: "pointer" }}>
+                  Edit Details
+                </button>
+                {c.status !== "delivered" ? (
+                  <button onClick={() => handleDeliver(c.id)} style={{ background: "#0f766e", color: "#fff", border: "none", padding: "6px 12px", borderRadius: "6px", fontWeight: 600, cursor: "pointer" }}>
+                    Mark Delivered
+                  </button>
+                ) : (
+                  <span style={{ background: "#ccfbf1", color: "#0f766e", padding: "6px 12px", borderRadius: "6px", fontSize: "0.82rem", fontWeight: 700 }}>Delivered</span>
+                )}
+              </div>
+            </div>
+
+            {editingId === c.id && (
+              <div style={{ display: "grid", gap: "8px", background: "#f8fafc", padding: "12px", borderRadius: "8px", marginTop: "6px" }}>
+                <textarea value={editDesc} onChange={(e) => setEditDesc(e.target.value)} placeholder="Why is this needed?" rows={2} style={{ padding: "8px", borderRadius: "6px", border: "1px solid #cbd5e1" }} />
+                <input value={editAccount} onChange={(e) => setEditAccount(e.target.value)} placeholder="Receiving account details (CBE / Telebirr)" style={{ padding: "8px", borderRadius: "6px", border: "1px solid #cbd5e1" }} />
+                <input value={editPhoto} onChange={(e) => setEditPhoto(e.target.value)} placeholder="Photo URL (shown blurred to donors)" style={{ padding: "8px", borderRadius: "6px", border: "1px solid #cbd5e1" }} />
+                <div style={{ display: "flex", gap: "8px" }}>
+                  <button onClick={() => handleSaveEdit(c.id)} style={{ background: "#0f766e", color: "#fff", border: "none", padding: "7px 14px", borderRadius: "6px", fontWeight: 600, cursor: "pointer" }}>Save Changes</button>
+                  <button onClick={() => setEditingId(null)} style={{ background: "#e2e8f0", border: "none", padding: "7px 14px", borderRadius: "6px", cursor: "pointer" }}>Cancel</button>
+                </div>
+              </div>
             )}
           </div>
+        ))}
+      </div>
 
-          <div style={{ display: "grid", gap: "10px" }}>
-            <h3 style={{ margin: 0, fontSize: "1.1rem", color: "#1f2937" }}>Pending Pledges (Oldest First)</h3>
-            {pledges.length === 0 ? (
-              <div style={{ ...cardStyle, color: "#065f46", backgroundColor: "#f0fdf4", borderColor: "#bbf7d0" }}>
-                <strong>All caught up!</strong> No pending pledges remaining to review.
+      {/* PENDING PLEDGES */}
+      <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: "12px", padding: "18px", display: "grid", gap: "12px" }}>
+        <h3 style={{ margin: 0 }}>Pending Pledges (Oldest First)</h3>
+        {pending.length === 0 ? (
+          <div style={{ color: "#64748b" }}>All caught up! No pending pledges remaining to review.</div>
+        ) : (
+          pending.map((p) => (
+            <div key={p.id} style={{ border: "1px solid #e2e8f0", borderRadius: "10px", padding: "14px", display: "grid", gap: "10px" }}>
+              <div>
+                <strong>Pledge #{p.id} — Campaign #{p.campaign_id}</strong>
+                <div style={{ fontSize: "0.85rem", color: "#475569" }}>
+                  Amount: {p.amount} ETB | Ref: {p.reference_number} | Anonymous: {p.is_anonymous ? "yes" : "no"}
+                </div>
               </div>
-            ) : (
-              pledges.map((pledge) => {
-                const canApprove = pledge.campaign_status === "open";
-                const isBusy = busyKey === `pledge-${pledge.id}`;
-                return (
-                  <div key={pledge.id} style={cardStyle}>
-                    <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "8px", marginBottom: "6px" }}>
-                      <strong style={{ color: "#111827" }}>
-                        Pledge #{pledge.id} — Campaign #{pledge.campaign_id}
-                      </strong>
-                      <span
-                        style={{
-                          padding: "2px 8px",
-                          borderRadius: "999px",
-                          fontSize: "0.75rem",
-                          fontWeight: 600,
-                          backgroundColor: "#f3f4f6",
-                          color: "#374151",
-                        }}
-                      >
-                        {pledge.campaign_status}
-                      </span>
-                    </div>
-                    <div style={{ fontSize: "0.9rem", color: "#4b5563", marginBottom: "12px" }}>
-                      Amount: <strong>{pledge.amount.toLocaleString()} ETB</strong> | Ref:{" "}
-                      <code style={{ backgroundColor: "#f3f4f6", padding: "2px 6px", borderRadius: "4px" }}>
-                        {pledge.reference_number}
-                      </code>{" "}
-                      | Anonymous: {pledge.is_anonymous ? "yes" : "no"}
-                    </div>
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
-                      <button
-                        type="button"
-                        style={secondaryBtn}
-                        onClick={() =>
-                          setActiveReceiptId((prev) => (prev === pledge.id ? null : pledge.id))
-                        }
-                      >
-                        {activeReceiptId === pledge.id ? "Hide Receipt" : "View Receipt"}
-                      </button>
-                      <button
-                        type="button"
-                        disabled={!canApprove || isBusy}
-                        title={!canApprove ? "Campaign is not open; only reject is allowed." : undefined}
-                        onClick={() => handleReview(pledge.id, "approve")}
-                        style={{
-                          ...primaryBtn,
-                          opacity: !canApprove || isBusy ? 0.5 : 1,
-                          cursor: !canApprove || isBusy ? "not-allowed" : "pointer",
-                        }}
-                      >
-                        Approve
-                      </button>
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() => handleReview(pledge.id, "reject")}
-                        style={{
-                          ...secondaryBtn,
-                          color: "#b91c1c",
-                          borderColor: "#fecaca",
-                          opacity: isBusy ? 0.5 : 1,
-                        }}
-                      >
-                        Reject
-                      </button>
-                    </div>
-                    {activeReceiptId === pledge.id && (
-                      <div style={{ marginTop: "12px" }}>
-                        <ProtectedReceiptImage
-                          receiptUrl={pledge.receipt_url}
-                          token={token}
-                          alt={`Receipt for pledge ${pledge.id}`}
-                        />
-                      </div>
-                    )}
+              <ProtectedReceiptImage receiptUrl={p.receipt_url} token={token} />
+              <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                <button onClick={() => handleApprove(p.id)} style={{ background: "#0f766e", color: "#fff", border: "none", padding: "7px 14px", borderRadius: "6px", fontWeight: 600, cursor: "pointer" }}>Approve</button>
+                <button onClick={() => setRejectingId(p.id)} style={{ background: "#fee2e2", color: "#991b1b", border: "1px solid #fca5a5", padding: "7px 14px", borderRadius: "6px", fontWeight: 600, cursor: "pointer" }}>Reject</button>
+              </div>
+              {rejectingId === p.id && (
+                <div style={{ display: "grid", gap: "8px", background: "#fef2f2", padding: "10px", borderRadius: "8px" }}>
+                  <select value={rejectReason} onChange={(e) => setRejectReason(e.target.value)} style={{ padding: "7px", borderRadius: "6px", border: "1px solid #fca5a5" }}>
+                    <option>Unclear / blurry receipt</option>
+                    <option>Wrong amount or reference number</option>
+                    <option>Not a valid transfer receipt</option>
+                    <option>Other</option>
+                  </select>
+                  {rejectReason === "Other" && (
+                    <input value={customReason} onChange={(e) => setCustomReason(e.target.value)} placeholder="Type custom rejection reason..." style={{ padding: "7px", borderRadius: "6px", border: "1px solid #fca5a5" }} />
+                  )}
+                  <div style={{ display: "flex", gap: "8px" }}>
+                    <button onClick={() => handleConfirmReject(p.id)} style={{ background: "#dc2626", color: "#fff", border: "none", padding: "6px 12px", borderRadius: "6px", fontWeight: 600, cursor: "pointer" }}>Confirm Reject</button>
+                    <button onClick={() => setRejectingId(null)} style={{ background: "#e2e8f0", border: "none", padding: "6px 12px", borderRadius: "6px", cursor: "pointer" }}>Cancel</button>
                   </div>
-                );
-              })
-            )}
-          </div>
-        </>
-      )}
-    </section>
+                </div>
+              )}
+            </div>
+          ))
+        )}
+      </div>
+    </div>
   );
-}
+};

@@ -1,122 +1,80 @@
-import type { Campaign } from "../types/api";
+import React from "react";
+
+export interface Campaign {
+  id: number;
+  title: string;
+  category: string;
+  target_amount: number;
+  verified_amount: number;
+  remaining_amount?: number;
+  status: string;
+  proof_image_url?: string | null;
+  description?: string | null;
+  account_info?: string | null;
+  photo_url?: string | null;
+  created_at?: string;
+}
 
 interface CampaignCardProps {
   campaign: Campaign;
-  isSelected?: boolean;
-  onSelect?: (campaign: Campaign) => void;
+  onSelect: (campaign: Campaign) => void;
 }
 
-const API_BASE =
-  ((import.meta as { env?: Record<string, string | undefined> }).env
-    ?.VITE_API_BASE_URL as string | undefined) || "http://localhost:8000/api";
-const SERVER_ORIGIN = API_BASE.replace(/\/api\/?$/, "");
-
-export function CampaignCard({
-  campaign,
-  isSelected = false,
-  onSelect,
-}: CampaignCardProps) {
-  const progress =
+export const CampaignCard: React.FC<CampaignCardProps> = ({ campaign, onSelect }) => {
+  const pct =
     campaign.target_amount > 0
-      ? Math.min(
-          100,
-          Math.round((campaign.verified_amount / campaign.target_amount) * 100)
-        )
+      ? Math.min(100, Math.round((campaign.verified_amount / campaign.target_amount) * 100))
       : 0;
-
-  const isDelivered = campaign.status === "delivered";
-  const isClosed = campaign.status === "closed";
-
-  const statusStyles =
-    campaign.status === "open"
-      ? { bg: "#dcfce7", text: "#166534", label: "Open" }
-      : isClosed
-      ? { bg: "#fef3c7", text: "#92400e", label: "Closed" }
-      : { bg: "#0f766e", text: "#ffffff", label: "Delivered" };
-
-  const proofUrl = campaign.proof_image_url
-    ? campaign.proof_image_url.startsWith("http")
-      ? campaign.proof_image_url
-      : `${SERVER_ORIGIN}${campaign.proof_image_url}`
-    : null;
+  const remaining = Math.max(0, campaign.target_amount - campaign.verified_amount);
 
   return (
     <div
-      onClick={() => onSelect?.(campaign)}
+      onClick={() => onSelect(campaign)}
       style={{
-        border: isSelected ? "2px solid #0f766e" : "1px solid #e5e7eb",
-        borderRadius: "12px",
-        padding: "16px",
         backgroundColor: "#ffffff",
-        cursor: onSelect ? "pointer" : "default",
-        boxShadow: isSelected
-          ? "0 4px 12px rgba(15, 118, 110, 0.12)"
-          : "0 1px 2px rgba(0, 0, 0, 0.04)",
-        transition: "all 0.2s ease",
-        boxSizing: "border-box",
+        border: "1px solid #e2e8f0",
+        borderRadius: "12px",
+        padding: "16px 18px",
+        cursor: "pointer",
+        transition: "box-shadow 0.15s ease, border-color 0.15s ease",
+        boxShadow: "0 1px 3px rgba(0,0,0,0.04)",
+      }}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.borderColor = "#0f766e";
+        e.currentTarget.style.boxShadow = "0 4px 10px rgba(15,118,110,0.12)";
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.borderColor = "#e2e8f0";
+        e.currentTarget.style.boxShadow = "0 1px 3px rgba(0,0,0,0.04)";
       }}
     >
-      <div
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          justifyContent: "space-between",
-          alignItems: "flex-start",
-          gap: "8px",
-          marginBottom: "6px",
-        }}
-      >
-        <h3
-          style={{
-            margin: 0,
-            fontSize: "1.05rem",
-            fontWeight: 600,
-            color: "#111827",
-          }}
-        >
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px" }}>
+        <h3 style={{ margin: 0, fontSize: "1.05rem", color: "#0f766e", textDecoration: "underline" }}>
           {campaign.title}
         </h3>
-        <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-          {progress >= 100 && (
-            <span
-              style={{
-                backgroundColor: "#e5e7eb",
-                color: "#374151",
-                padding: "3px 8px",
-                borderRadius: "999px",
-                fontSize: "11px",
-                fontWeight: 700,
-                textTransform: "uppercase",
-              }}
-            >
-              100% Funded
-            </span>
-          )}
-          <span
-            style={{
-              backgroundColor: statusStyles.bg,
-              color: statusStyles.text,
-              padding: "3px 10px",
-              borderRadius: "999px",
-              fontSize: "11px",
-              textTransform: "uppercase",
-              fontWeight: 700,
-            }}
-          >
-            {statusStyles.label}
-          </span>
-        </div>
+        <span
+          style={{
+            fontSize: "0.7rem",
+            fontWeight: 700,
+            textTransform: "uppercase",
+            padding: "3px 8px",
+            borderRadius: "999px",
+            backgroundColor: campaign.status === "open" ? "#ccfbf1" : "#dcfce7",
+            color: campaign.status === "open" ? "#0f766e" : "#166534",
+          }}
+        >
+          {campaign.status}
+        </span>
       </div>
 
-      <p style={{ margin: "0 0 12px", color: "#6b7280", fontSize: "0.875rem" }}>
-        Category: <strong style={{ color: "#374151" }}>{campaign.category}</strong>
-      </p>
+      <div style={{ fontSize: "0.82rem", color: "#64748b", marginTop: "4px", marginBottom: "10px" }}>
+        Category: <strong style={{ color: "#334155" }}>{campaign.category}</strong>
+      </div>
 
       <div
         style={{
-          width: "100%",
-          height: "10px",
-          backgroundColor: "#e5e7eb",
+          height: "8px",
+          backgroundColor: "#e2e8f0",
           borderRadius: "999px",
           overflow: "hidden",
           marginBottom: "8px",
@@ -124,61 +82,23 @@ export function CampaignCard({
       >
         <div
           style={{
-            width: `${progress}%`,
             height: "100%",
-            backgroundColor: isDelivered ? "#059669" : "#0f766e",
-            borderRadius: "999px",
-            transition: "width 0.3s ease",
+            width: `${pct}%`,
+            backgroundColor: "#0f766e",
           }}
         />
       </div>
 
-      <div
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          justifyContent: "space-between",
-          gap: "6px",
-          fontSize: "0.875rem",
-          color: "#374151",
-        }}
-      >
+      <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.82rem", color: "#475569" }}>
         <span>
-          <strong>{campaign.verified_amount.toLocaleString()} ETB</strong> /{" "}
-          {campaign.target_amount.toLocaleString()} ETB ({progress}%)
+          <strong>{campaign.verified_amount.toLocaleString()} ETB</strong> / {campaign.target_amount.toLocaleString()} ETB ({pct}%)
         </span>
-        <span style={{ color: "#6b7280" }}>
-          Remaining:{" "}
-          <strong style={{ color: "#111827" }}>
-            {campaign.remaining_amount.toLocaleString()} ETB
-          </strong>
-        </span>
+        <span>Remaining: {remaining.toLocaleString()} ETB</span>
       </div>
 
-      {proofUrl && (
-        <div
-          style={{
-            marginTop: "12px",
-            paddingTop: "12px",
-            borderTop: "1px solid #f3f4f6",
-          }}
-        >
-          <p style={{ margin: "0 0 6px", fontSize: "0.8rem", color: "#6b7280" }}>
-            Redacted Proof Document:
-          </p>
-          <img
-            src={proofUrl}
-            alt={`Proof for ${campaign.title}`}
-            style={{
-              maxWidth: "100%",
-              maxHeight: "180px",
-              borderRadius: "8px",
-              border: "1px solid #e5e7eb",
-              objectFit: "cover",
-            }}
-          />
-        </div>
-      )}
+      <div style={{ marginTop: "10px", fontSize: "0.78rem", fontWeight: 600, color: "#0f766e" }}>
+        Click to view details & donate →
+      </div>
     </div>
   );
-}
+};

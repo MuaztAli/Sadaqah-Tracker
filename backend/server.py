@@ -91,6 +91,24 @@ class SadaqahHandler(BaseHTTPRequestHandler):
             self.wfile.write(data)
             return
 
+        # GET /api/pledges/status?ref=FT...
+        if path == "/api/pledges/status":
+            qs = parse_qs(urlparse(self.path).query)
+            ref = (qs.get("ref", [""])[0]).strip()
+            if not ref:
+                return self._error(400, "VALIDATION_ERROR", "ref query parameter is required.")
+            conn = get_conn()
+            try:
+                row = conn.execute(
+                    "SELECT id, campaign_id, amount, reference_number, status, rejection_reason, created_at FROM pledges WHERE reference_number = ?",
+                    (ref,),
+                ).fetchone()
+                if not row:
+                    return self._error(404, "NOT_FOUND", "No pledge found with that reference number.")
+                return self._send_json(200, dict(row))
+            finally:
+                conn.close()
+
         # GET /api/campaigns
         if path == "/api/campaigns":
             conn = get_conn()
@@ -106,6 +124,9 @@ class SadaqahHandler(BaseHTTPRequestHandler):
                         "remaining_amount": max(0, r["target_amount"] - r["verified_amount"]),
                         "status": r["status"],
                         "proof_image_url": r["proof_image_url"],
+                        "description": r["description"],
+                        "account_info": r["account_info"],
+                        "photo_url": r["photo_url"],
                         "created_at": r["created_at"],
                     }
                     for r in rows
@@ -136,6 +157,9 @@ class SadaqahHandler(BaseHTTPRequestHandler):
                         "remaining_amount": max(0, r["target_amount"] - r["verified_amount"]),
                         "status": r["status"],
                         "proof_image_url": r["proof_image_url"],
+                        "description": r["description"],
+                        "account_info": r["account_info"],
+                        "photo_url": r["photo_url"],
                         "created_at": r["created_at"],
                     },
                 )
@@ -222,6 +246,9 @@ class SadaqahHandler(BaseHTTPRequestHandler):
             category = str(body.get("category", "")).strip()
             target_amount = body.get("target_amount")
             proof_image_url = body.get("proof_image_url")
+            description = str(body.get("description") or "").strip()
+            account_info = str(body.get("account_info") or "").strip()
+            photo_url = str(body.get("photo_url") or "").strip()
             if not title or not category or not isinstance(target_amount, int) or target_amount <= 0:
                 return self._error(
                     400, "VALIDATION_ERROR", "title, category, and positive whole number target_amount are required."
@@ -231,10 +258,10 @@ class SadaqahHandler(BaseHTTPRequestHandler):
             try:
                 cur = conn.execute(
                     """
-                    INSERT INTO campaigns (title, category, target_amount, verified_amount, status, proof_image_url, created_at)
-                    VALUES (?, ?, ?, 0, 'open', ?, ?)
+                    INSERT INTO campaigns (title, category, target_amount, verified_amount, status, proof_image_url, description, account_info, photo_url, created_at)
+                    VALUES (?, ?, ?, 0, 'open', ?, ?, ?, ?, ?)
                     """,
-                    (title, category, target_amount, proof_image_url, now),
+                    (title, category, target_amount, proof_image_url, description, account_info, photo_url, now),
                 )
                 conn.commit()
                 return self._send_json(
@@ -248,6 +275,9 @@ class SadaqahHandler(BaseHTTPRequestHandler):
                         "remaining_amount": target_amount,
                         "status": "open",
                         "proof_image_url": proof_image_url,
+                        "description": description,
+                        "account_info": account_info,
+                        "photo_url": photo_url,
                         "created_at": now,
                     },
                 )
@@ -361,6 +391,34 @@ class SadaqahHandler(BaseHTTPRequestHandler):
 
     def do_PATCH(self):
         # PATCH /api/admin/pledges/{id}
+        # PATCH /api/admin/campaigns/{id}
+        mc = re.match(r"^/api/admin/campaigns/(\d+)$", urlparse(self.path).path)
+        if mc:
+            if not self._is_admin():
+                return self._error(401, "UNAUTHORIZED", "Missing or invalid admin token.")
+            cid = int(mc.group(1))
+            try:
+                body = self._read_json()
+            except Exception:
+                return self._error(400, "VALIDATION_ERROR", "Invalid JSON body.")
+            conn = get_conn()
+            try:
+                row = conn.execute("SELECT * FROM campaigns WHERE id = ?", (cid,)).fetchone()
+                if not row:
+                    return self._error(404, "NOT_FOUND", "Campaign not found.")
+                description = str(body.get("description", row["description"] or "")).strip()
+                account_info = str(body.get("account_info", row["account_info"] or "")).strip()
+                photo_url = str(body.get("photo_url", row["photo_url"] or "")).strip()
+                conn.execute(
+                    "UPDATE campaigns SET description = ?, account_info = ?, photo_url = ? WHERE id = ?",
+                    (description, account_info, photo_url, cid),
+                )
+                conn.commit()
+                updated = conn.execute("SELECT * FROM campaigns WHERE id = ?", (cid,)).fetchone()
+                return self._send_json(200, dict(updated))
+            finally:
+                conn.close()
+
         m = re.match(r"^/api/admin/pledges/(\d+)$", urlparse(self.path).path)
         if m:
             if not self._is_admin():
@@ -370,7 +428,18 @@ class SadaqahHandler(BaseHTTPRequestHandler):
                 body = self._read_json()
             except Exception:
                 return self._error(400, "VALIDATION_ERROR", "Invalid JSON body.")
-            status_code, payload = review_pledge_transaction(pid, body.get("action", ""))
+            action = body.get("action", "")
+            reason = str(body.get("reason") or "").strip()
+            status_code, payload = review_pledge_transaction(pid, action)
+            if status_code == 200 and action == "reject" and reason:
+                conn = get_conn()
+                try:
+                    conn.execute("UPDATE pledges SET rejection_reason = ? WHERE id = ?", (reason, pid))
+                    conn.commit()
+                    if isinstance(payload, dict):
+                        payload["rejection_reason"] = reason
+                finally:
+                    conn.close()
             return self._send_json(status_code, payload)
 
         return self._error(404, "NOT_FOUND", "Endpoint not found.")
