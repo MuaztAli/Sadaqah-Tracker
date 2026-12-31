@@ -261,7 +261,7 @@ export const AdminVerificationPanel: React.FC = () => {
       <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: "12px", padding: "18px" }}>
         <h3 style={{ marginTop: 0, color: "#0f766e" }}>Post New Campaign</h3>
         <form onSubmit={handleCreateCampaign} style={{ display: "grid", gap: "10px" }}>
-          <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr", gap: "10px" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: "10px" }}>
             <input value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder="Campaign title" style={{ padding: "8px 10px", borderRadius: "8px", border: "1px solid #cbd5e1" }} />
             <select value={newCategory} onChange={(e) => setNewCategory(e.target.value)} style={{ padding: "8px 10px", borderRadius: "8px", border: "1px solid #cbd5e1" }}>
               <option value="medical">medical</option>
