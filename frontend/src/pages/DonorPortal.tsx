@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+  const [copiedAccount, setCopiedAccount] = useState(false);
 import { CampaignCard, type Campaign } from "../components/CampaignCard";
 import { PledgeForm } from "../components/PledgeForm";
 
@@ -265,8 +266,33 @@ export const DonorPortal: React.FC<DonorPortalProps> = () => {
               <div style={{ fontSize: "0.8rem", fontWeight: 700, color: "#0F172A", marginBottom: "6px" }}>
                 WHERE TO SEND YOUR DONATION
               </div>
-              <div style={{ fontSize: "0.94rem", color: "#0f172a", fontWeight: 600, whiteSpace: "pre-line" }}>
-                {selectedCampaign.account_info || "Admin has not posted receiving account details for this campaign yet."}
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "10px", flexWrap: "wrap" }}>
+                <div style={{ fontSize: "0.94rem", color: "#0f172a", fontWeight: 600, whiteSpace: "pre-line", flex: 1 }}>
+                  {selectedCampaign.account_info || "Admin has not posted receiving account details for this campaign yet."}
+                </div>
+                {selectedCampaign.account_info && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(selectedCampaign.account_info || "");
+                      setCopiedAccount(true);
+                      setTimeout(() => setCopiedAccount(false), 2000);
+                    }}
+                    style={{
+                      background: copiedAccount ? "#0f766e" : "#e0f2fe",
+                      color: copiedAccount ? "#ffffff" : "#0369a1",
+                      border: "none",
+                      padding: "6px 12px",
+                      borderRadius: "6px",
+                      fontSize: "0.8rem",
+                      fontWeight: 600,
+                      cursor: "pointer",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {copiedAccount ? "Copied! ✓" : "Copy Account"}
+                  </button>
+                )}
               </div>
             </div>
 
