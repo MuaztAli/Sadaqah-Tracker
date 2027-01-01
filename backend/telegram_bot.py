@@ -7,6 +7,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
 API_URL = os.environ.get("SADAQAH_API_URL", "https://sadaqah-tracker-api.onrender.com/api/help-requests")
+OWNER_CHAT_ID = os.environ.get("OWNER_CHAT_ID", "2108947436")
 
 if not BOT_TOKEN:
     raise SystemExit("Set TELEGRAM_BOT_TOKEN environment variable first.")
@@ -83,6 +84,22 @@ def main():
                 lower = text.lower()
                 category = "medical" if "med" in lower else "tuition" if "tuition" in lower or "school" in lower else "food" if "food" in lower or "iftar" in lower else "emergency"
                 save_help_request(category, text, contact)
+
+                # Forward a private notification to the owner's Telegram chat
+                if OWNER_CHAT_ID:
+                    try:
+                        tg_call("sendMessage", {
+                            "chat_id": OWNER_CHAT_ID,
+                            "text": (
+                                f"📩 New Private Help Request\n"
+                                f"Category: {category}\n"
+                                f"From: {contact}\n\n"
+                                f"{text}"
+                            ),
+                        })
+                    except Exception as notify_err:
+                        print("Failed to notify owner:", notify_err)
+
                 tg_call("sendMessage", {
                     "chat_id": chat_id,
                     "text": (
