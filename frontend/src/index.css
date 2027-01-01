@@ -82,13 +82,13 @@ div[style*="background:#fff"] h4 {
   color: #0f172a;
 }
 
-/* Ensure footer links stay crisp and readable on the dark footer */
+/* Ensure footer links adapt cleanly to both light and dark mode */
 footer a,
 footer button {
-  color: #f8fafc !important;
+  color: var(--text-main, #0f172a) !important;
 }
 
 footer a:hover,
 footer button:hover {
-  color: #99f6e4 !important;
+  color: #0f766e !important;
 }
