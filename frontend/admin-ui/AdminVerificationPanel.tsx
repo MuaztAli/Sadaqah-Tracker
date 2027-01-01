@@ -44,6 +44,7 @@ export const AdminVerificationPanel: React.FC = () => {
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [pending, setPending] = useState<PendingPledge[]>([]);
   const [helpRequests, setHelpRequests] = useState<HelpRequest[]>([]);
+  const [history, setHistory] = useState<{ id: number; action: string; target_type: string; target_id: number; details: string; created_at: string }[]>([]);
   const [message, setMessage] = useState<string | null>(null);
 
   // Create campaign form
@@ -75,6 +76,13 @@ export const AdminVerificationPanel: React.FC = () => {
 
       if (activeToken) {
         try {
+          const histRes = await fetch(`${API_BASE}/api/admin/history`, {
+            headers: { Authorization: `Bearer ${activeToken}` },
+          });
+          if (histRes.ok) {
+            const hd = await histRes.json();
+            setHistory(hd.history || []);
+          }
           const hrRes = await fetch(`${API_BASE}/api/admin/help-requests`, {
             headers: { Authorization: `Bearer ${activeToken}` },
           });
@@ -509,6 +517,43 @@ export const AdminVerificationPanel: React.FC = () => {
                       Create Campaign from This
                     </button>
                     <button
+                      onClick={async () => {
+                        const note = window.prompt("Optional note to send to the student on Telegram:", "Your request is approved. We will contact you shortly.") || "";
+                        if (!window.confirm(`Approve Help Request #${hr.id} and notify the student on Telegram?`)) return;
+                        const res = await fetch(`${API_BASE}/api/admin/help-requests/${hr.id}/decision`, {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+                          body: JSON.stringify({ action: "approve", reason: note }),
+                        });
+                        if (res.ok) {
+                          setMessage(`Help Request #${hr.id} approved & student notified!`);
+                          loadData();
+                        }
+                      }}
+                      style={{ background: "#059669", color: "#fff", border: "none", padding: "6px 11px", borderRadius: "6px", fontSize: "0.8rem", fontWeight: 600, cursor: "pointer" }}
+                    >
+                      Approve
+                    </button>
+                    <button
+                      onClick={async () => {
+                        const reason = window.prompt("Reason for rejecting (sent privately to the student on Telegram):", "Not enough details or proof provided.");
+                        if (reason === null) return;
+                        if (!window.confirm(`Reject Help Request #${hr.id} and notify the student on Telegram?`)) return;
+                        const res = await fetch(`${API_BASE}/api/admin/help-requests/${hr.id}/decision`, {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+                          body: JSON.stringify({ action: "reject", reason }),
+                        });
+                        if (res.ok) {
+                          setMessage(`Help Request #${hr.id} rejected & student notified.`);
+                          loadData();
+                        }
+                      }}
+                      style={{ background: "#dc2626", color: "#fff", border: "none", padding: "6px 11px", borderRadius: "6px", fontSize: "0.8rem", fontWeight: 600, cursor: "pointer" }}
+                    >
+                      Reject
+                    </button>
+                    <button
                       type="button"
                       onClick={async () => {
                         if (!window.confirm("Delete this help request?")) return;
@@ -575,6 +620,27 @@ export const AdminVerificationPanel: React.FC = () => {
               )}
             </div>
           ))
+        )}
+      </div>
+
+      <div style={{ background: "#fff", borderRadius: "12px", border: "1px solid #e2e8f0", padding: "18px" }}>
+        <h3 style={{ marginTop: 0, marginBottom: "12px", color: "#0f172a" }}>Recent Activity History ({history.length})</h3>
+        {history.length === 0 ? (
+          <p style={{ margin: 0, color: "#64748b", fontSize: "0.9rem" }}>No history recorded yet. Approved/rejected requests and pledges will appear here.</p>
+        ) : (
+          <div style={{ display: "grid", gap: "8px" }}>
+            {history.map((item) => (
+              <div key={item.id} style={{ padding: "10px 12px", borderRadius: "8px", background: "#f8fafc", border: "1px solid #e2e8f0", fontSize: "0.86rem" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", gap: "8px", flexWrap: "wrap", fontWeight: 600 }}>
+                  <span style={{ color: item.action === "approved" ? "#059669" : "#b91c1c", textTransform: "uppercase", fontSize: "0.75rem" }}>
+                    {item.action} · {item.target_type}
+                  </span>
+                  <span style={{ color: "#64748b", fontSize: "0.75rem" }}>{item.created_at}</span>
+                </div>
+                <div style={{ color: "#334155", marginTop: "4px" }}>{item.details}</div>
+              </div>
+            ))}
+          </div>
         )}
       </div>
     </div>
