@@ -219,7 +219,7 @@ export default function App() {
         body: JSON.stringify({
           category: helpCategory,
           description: helpDesc.trim(),
-          contact_info: helpContact.trim(),
+          contact_info: helpContact.trim().replace(/^@+/, "@"),
           keep_private: helpPrivate,
         }),
       });
@@ -749,13 +749,23 @@ export default function App() {
                   All requests are strictly confidential and only seen by the verification committee. Public campaigns never show your name or personal contact.
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => { setHelpOpen(!helpOpen); setHelpStatus(null); }}
-                style={{ background: "#0f766e", color: "#fff", border: "none", padding: "9px 14px", borderRadius: "8px", fontWeight: 600, cursor: "pointer" }}
-              >
-                {helpOpen ? "Close Form" : "Request Support"}
-              </button>
+              <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
+                <button
+                  type="button"
+                  onClick={() => { setHelpOpen(!helpOpen); setHelpStatus(null); }}
+                  style={{ background: "#0f766e", color: "#fff", border: "none", padding: "9px 14px", borderRadius: "8px", fontWeight: 600, cursor: "pointer" }}
+                >
+                  {helpOpen ? "Close Form" : "Request Support"}
+                </button>
+                <a
+                  href="https://t.me/YourSadaqahBot"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ background: "#0284c7", color: "#fff", padding: "9px 14px", borderRadius: "8px", fontWeight: 600, textDecoration: "none", fontSize: "0.85rem" }}
+                >
+                  Telegram Bot →
+                </a>
+              </div>
             </div>
 
             {helpOpen && (
