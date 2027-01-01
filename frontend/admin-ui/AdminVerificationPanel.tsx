@@ -297,7 +297,7 @@ export const AdminVerificationPanel: React.FC = () => {
                   Edit Details
                 </button>
                 {c.status !== "delivered" ? (
-                  <button onClick={() => handleDeliver(c.id)} style={{ background: "#0f766e", color: "#fff", border: "none", padding: "6px 12px", borderRadius: "6px", fontWeight: 600, cursor: "pointer" }}>
+                  <button onClick={() => { if (window.confirm(`Are you sure you want to mark "${c.title}" as delivered? This updates the public status.`)) handleDeliver(c.id); }} style={{ background: "#0f766e", color: "#fff", border: "none", padding: "6px 12px", borderRadius: "6px", fontWeight: 600, cursor: "pointer" }}>
                     Mark Delivered
                   </button>
                 ) : (
