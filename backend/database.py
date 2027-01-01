@@ -53,6 +53,17 @@ def init_db():
                 password_hash TEXT NOT NULL,
                 role TEXT NOT NULL DEFAULT 'committee'
             );
+
+            CREATE TABLE IF NOT EXISTS help_requests (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                category TEXT NOT NULL,
+                description TEXT NOT NULL,
+                contact_info TEXT NOT NULL,
+                keep_private INTEGER NOT NULL DEFAULT 1,
+                status TEXT NOT NULL DEFAULT 'new'
+                    CHECK(status IN ('new', 'reviewed', 'closed')),
+                created_at TEXT NOT NULL
+            );
             """
         )
 

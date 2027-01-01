@@ -195,6 +195,44 @@ export default function App() {
   const [view, setView] = useState<"home" | "donor" | "admin">(() => new URLSearchParams(window.location.search).has("campaign") ? "donor" : "home");
   const [language, setLanguage] = useState<Language>("EN");
   const [isDarkMode, setIsDarkMode] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [helpCategory, setHelpCategory] = useState("medical");
+  const [helpDesc, setHelpDesc] = useState("");
+  const [helpContact, setHelpContact] = useState("");
+  const [helpPrivate, setHelpPrivate] = useState(true);
+  const [helpStatus, setHelpStatus] = useState<string | null>(null);
+  const [helpSubmitting, setHelpSubmitting] = useState(false);
+
+  const submitHelpRequest = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!helpDesc.trim() || !helpContact.trim()) {
+      setHelpStatus("Please describe your need and provide a contact (phone or Telegram).");
+      return;
+    }
+    setHelpSubmitting(true);
+    setHelpStatus(null);
+    try {
+      const apiBase = (import.meta as any).env?.VITE_API_BASE_URL || "https://sadaqah-tracker-api.onrender.com";
+      const res = await fetch(`${apiBase}/api/help-requests`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          category: helpCategory,
+          description: helpDesc.trim(),
+          contact_info: helpContact.trim(),
+          keep_private: helpPrivate,
+        }),
+      });
+      if (!res.ok) throw new Error("Failed");
+      setHelpDesc("");
+      setHelpContact("");
+      setHelpStatus("Your request was sent privately to the verification committee.");
+    } catch {
+      setHelpStatus("Could not send request right now. Please try again.");
+    } finally {
+      setHelpSubmitting(false);
+    }
+  };
 
   const t = translations[language];
   const bgMain = isDarkMode ? "#0f172a" : "#f3f4f6";
@@ -702,7 +740,75 @@ export default function App() {
           </div>
         )}
 
-        {view === "donor" && <DonorPortal language={language} />}
+        {view === "home" && (
+          <div style={{ marginTop: "20px", background: "#ffffff", borderRadius: "14px", padding: "18px", border: "1px solid #e2e8f0" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
+              <div>
+                <h3 style={{ margin: 0, color: "#0f172a", fontSize: "1.05rem" }}>Need Help? Contact the Committee</h3>
+                <p style={{ margin: "6px 0 0", fontSize: "0.85rem", color: "#475569" }}>
+                  All requests are strictly confidential and only seen by the verification committee. Public campaigns never show your name or personal contact.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => { setHelpOpen(!helpOpen); setHelpStatus(null); }}
+                style={{ background: "#0f766e", color: "#fff", border: "none", padding: "9px 14px", borderRadius: "8px", fontWeight: 600, cursor: "pointer" }}
+              >
+                {helpOpen ? "Close Form" : "Request Support"}
+              </button>
+            </div>
+
+            {helpOpen && (
+              <form onSubmit={submitHelpRequest} style={{ display: "grid", gap: "10px", marginTop: "14px" }}>
+                <select
+                  value={helpCategory}
+                  onChange={(e) => setHelpCategory(e.target.value)}
+                  style={{ width: "100%", padding: "8px 10px", borderRadius: "8px", border: "1px solid #cbd5e1", background: "#fff", color: "#0f172a" }}
+                >
+                  <option value="medical">Medical</option>
+                  <option value="food">Food / Iftar</option>
+                  <option value="tuition">Tuition / Academic</option>
+                  <option value="emergency">Emergency</option>
+                </select>
+                <textarea
+                  value={helpDesc}
+                  onChange={(e) => setHelpDesc(e.target.value)}
+                  placeholder="Briefly describe what help is needed..."
+                  rows={3}
+                  style={{ width: "100%", boxSizing: "border-box", padding: "8px 10px", borderRadius: "8px", border: "1px solid #cbd5e1", color: "#0f172a" }}
+                />
+                <input
+                  value={helpContact}
+                  onChange={(e) => setHelpContact(e.target.value)}
+                  placeholder="Your phone number or Telegram @username (private)"
+                  style={{ width: "100%", boxSizing: "border-box", padding: "8px 10px", borderRadius: "8px", border: "1px solid #cbd5e1", color: "#0f172a" }}
+                />
+                <label style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "0.85rem", color: "#334155" }}>
+                  <input
+                    type="checkbox"
+                    checked={helpPrivate}
+                    onChange={(e) => setHelpPrivate(e.target.checked)}
+                  />
+                  Keep my identity private if a campaign is posted
+                </label>
+                <button
+                  type="submit"
+                  disabled={helpSubmitting}
+                  style={{ width: "fit-content", background: "#0f766e", color: "#fff", border: "none", padding: "9px 16px", borderRadius: "8px", fontWeight: 600, cursor: "pointer" }}
+                >
+                  {helpSubmitting ? "Sending..." : "Send Private Request"}
+                </button>
+                {helpStatus && (
+                  <div style={{ fontSize: "0.85rem", color: helpStatus.includes("privately") ? "#0f766e" : "#b91c1c", fontWeight: 600 }}>
+                    {helpStatus}
+                  </div>
+                )}
+              </form>
+            )}
+          </div>
+        )}
+
+                {view === "donor" && <DonorPortal language={language} />}
         {view === "admin" && <AdminVerificationPanel />}
       </main>
 

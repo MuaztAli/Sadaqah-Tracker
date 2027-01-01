@@ -109,7 +109,24 @@ class SadaqahHandler(BaseHTTPRequestHandler):
             finally:
                 conn.close()
 
-        # GET /api/campaigns
+        # GET /api/admin/help-requests (admin-only)
+        if path == "/api/admin/help-requests":
+            auth = self.headers.get("Authorization", "")
+            if auth != f"Bearer {ADMIN_TOKEN}":
+                return self._error(401, "UNAUTHORIZED", "Admin token required.")
+            conn = get_conn()
+            try:
+                rows = conn.execute(
+                    "SELECT id, category, description, contact_info, keep_private, status, created_at "
+                    "FROM help_requests ORDER BY id DESC"
+                ).fetchall()
+                return self._send_json(200, {
+                    "help_requests": [dict(r) for r in rows]
+                })
+            finally:
+                conn.close()
+
+                # GET /api/campaigns
         if path == "/api/campaigns":
             conn = get_conn()
             try:
@@ -287,7 +304,44 @@ class SadaqahHandler(BaseHTTPRequestHandler):
             finally:
                 conn.close()
 
-        # POST /api/campaigns/{id}/pledges (multipart/form-data required, receipt required)
+        # POST /api/help-requests (public, private submission to committee)
+        if path == "/api/help-requests":
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                raw = self.rfile.read(length).decode("utf-8") if length > 0 else "{}"
+                body = json.loads(raw)
+            except Exception:
+                return self._error(400, "INVALID_JSON", "Request body must be valid JSON.")
+
+            category = str(body.get("category") or "emergency").strip()
+            description = str(body.get("description") or "").strip()
+            contact_info = str(body.get("contact_info") or "").strip()
+            keep_private = 1 if body.get("keep_private", True) else 0
+
+            if not description or not contact_info:
+                return self._error(400, "VALIDATION_ERROR", "Description and contact info are required.")
+
+            now = datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
+            conn = get_conn()
+            try:
+                cur = conn.execute(
+                    "INSERT INTO help_requests (category, description, contact_info, keep_private, status, created_at) "
+                    "VALUES (?, ?, ?, ?, 'new', ?)",
+                    (category, description, contact_info, keep_private, now),
+                )
+                conn.commit()
+                return self._send_json(201, {
+                    "help_request": {
+                        "id": cur.lastrowid,
+                        "category": category,
+                        "status": "new",
+                        "created_at": now,
+                    }
+                })
+            finally:
+                conn.close()
+
+                # POST /api/campaigns/{id}/pledges (multipart/form-data required, receipt required)
         m = re.match(r"^/api/campaigns/(\d+)/pledges$", path)
         if m:
             cid = int(m.group(1))
