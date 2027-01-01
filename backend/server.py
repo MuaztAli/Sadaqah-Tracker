@@ -51,17 +51,20 @@ def _ensure_history_and_tg(conn):
     """)
     try:
         conn.execute("ALTER TABLE help_requests ADD COLUMN telegram_chat_id TEXT")
+        conn.commit()
     except Exception:
-        pass
+        conn.rollback()
     try:
         conn.execute("ALTER TABLE help_requests ADD COLUMN decision_reason TEXT")
+        conn.commit()
     except Exception:
-        pass
+        conn.rollback()
     try:
         conn.execute("ALTER TABLE help_requests DROP CONSTRAINT IF EXISTS help_requests_status_check")
         conn.execute("ALTER TABLE help_requests ADD CONSTRAINT help_requests_status_check CHECK (status IN ('new', 'pending', 'reviewed', 'approved', 'rejected', 'closed'))")
+        conn.commit()
     except Exception:
-        pass
+        conn.rollback()
 
 def _log_history(conn, action, target_type, target_id, details):
     _ensure_history_and_tg(conn)
