@@ -307,18 +307,19 @@ class SadaqahHandler(BaseHTTPRequestHandler):
         # POST /api/help-requests (public, private submission to committee)
                 # POST /api/admin/help-requests/<id>/delete (admin-only)
         if path.startswith("/api/admin/help-requests/") and path.endswith("/delete"):
-            if not self.is_admin():
-                return self.send_json({"error": "Unauthorized"}, 401)
+            if not self._is_admin():
+                return self._error(401, "UNAUTHORIZED", "Admin token required.")
             try:
                 req_id = int(path.split("/")[4])
             except Exception:
-                return self.send_json({"error": "Invalid request ID"}, 400)
-            conn = get_db()
-            cur = conn.cursor()
-            cur.execute("DELETE FROM help_requests WHERE id = ?", (req_id,))
-            conn.commit()
-            conn.close()
-            return self.send_json({"ok": True})
+                return self._error(400, "INVALID_ID", "Invalid request ID.")
+            conn = get_conn()
+            try:
+                conn.execute("DELETE FROM help_requests WHERE id = ?", (req_id,))
+                conn.commit()
+            finally:
+                conn.close()
+            return self._send_json(200, {"ok": True})
 
         if path == "/api/help-requests":
             try:
