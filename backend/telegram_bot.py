@@ -1,3 +1,4 @@
+import re
 import json
 import os
 import threading
@@ -55,6 +56,7 @@ def main():
     threading.Thread(target=start_health_server, daemon=True).start()
     print("Sadaqah Tracker Telegram Bot is running...")
     offset = 0
+    reply_map = {}  # owner_msg_id -> sender_chat_id
     while True:
         try:
             updates = tg_call("getUpdates", {"offset": offset, "timeout": 25})
@@ -69,6 +71,37 @@ def main():
 
                 if not chat_id or not text:
                     continue
+
+                # If the owner replies to a forwarded request, send it back privately to the sender
+                if OWNER_CHAT_ID and str(chat_id) == str(OWNER_CHAT_ID):
+                    replied = msg.get("reply_to_message") or {}
+                    target_chat_id = reply_map.get(replied.get("message_id"))
+                    if not target_chat_id and replied.get("text"):
+                        m = re.search(r"Sender ID:\s*(\d+)", replied["text"])
+                        if m:
+                            target_chat_id = int(m.group(1))
+                    if target_chat_id:
+                        try:
+                            tg_call("sendMessage", {
+                                "chat_id": target_chat_id,
+                                "text": f"💬 Reply from Verification Committee:\n\n{text}",
+                            })
+                            tg_call("sendMessage", {
+                                "chat_id": chat_id,
+                                "text": "✅ Reply sent privately to the sender.",
+                            })
+                        except Exception as reply_err:
+                            tg_call("sendMessage", {
+                                "chat_id": chat_id,
+                                "text": f"❌ Could not send reply: {reply_err}",
+                            })
+                        continue
+                    elif not text.startswith("/start"):
+                        tg_call("sendMessage", {
+                            "chat_id": chat_id,
+                            "text": "ℹ️ To reply to a student privately, swipe/reply directly to their forwarded help request message.",
+                        })
+                        continue
 
                 if text.startswith("/start"):
                     tg_call("sendMessage", {
@@ -88,15 +121,19 @@ def main():
                 # Forward a private notification to the owner's Telegram chat
                 if OWNER_CHAT_ID:
                     try:
-                        tg_call("sendMessage", {
+                        res = tg_call("sendMessage", {
                             "chat_id": OWNER_CHAT_ID,
                             "text": (
                                 f"📩 New Private Help Request\n"
                                 f"Category: {category}\n"
-                                f"From: {contact}\n\n"
+                                f"From: {contact}\n"
+                                f"Sender ID: {chat_id}\n\n"
                                 f"{text}"
                             ),
                         })
+                        sent_id = (res or {}).get("result", {}).get("message_id")
+                        if sent_id:
+                            reply_map[sent_id] = chat_id
                     except Exception as notify_err:
                         print("Failed to notify owner:", notify_err)
 
