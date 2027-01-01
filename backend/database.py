@@ -18,6 +18,13 @@ class _PGRow(dict):
         return super().__getitem__(key)
 
 
+class _PGRow(dict):
+    def __getitem__(self, key):
+        if isinstance(key, int):
+            return list(self.values())[key]
+        return super().__getitem__(key)
+
+
 class _PGCursorWrapper:
     def __init__(self, cur):
         self._cur = cur
