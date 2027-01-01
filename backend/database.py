@@ -26,6 +26,9 @@ def init_db():
                 status TEXT NOT NULL DEFAULT 'open'
                     CHECK(status IN ('open', 'closed', 'delivered')),
                 proof_image_url TEXT,
+                description TEXT DEFAULT '',
+                account_info TEXT DEFAULT '',
+                photo_url TEXT DEFAULT '',
                 created_at TEXT NOT NULL
             );
 
@@ -51,6 +54,18 @@ def init_db():
             );
             """
         )
+
+
+        # Safe migration for existing databases missing new campaign columns
+        for col_def in (
+            "description TEXT DEFAULT ''",
+            "account_info TEXT DEFAULT ''",
+            "photo_url TEXT DEFAULT ''",
+        ):
+            try:
+                conn.execute(f"ALTER TABLE campaigns ADD COLUMN {col_def};")
+            except sqlite3.OperationalError:
+                pass
 
         # Seed one demo campaign if empty (800 / 1000 ETB open for the 90-second demo)
         existing = conn.execute("SELECT COUNT(*) FROM campaigns").fetchone()[0]
