@@ -117,7 +117,10 @@ def main():
 
                 lower = text.lower()
                 category = "medical" if "med" in lower else "tuition" if "tuition" in lower or "school" in lower else "food" if "food" in lower or "iftar" in lower else "emergency"
-                save_help_request(category, text, contact, chat_id)
+                try:
+                    save_help_request(category, text, contact, chat_id)
+                except Exception as save_err:
+                    print("save_help_request error:", save_err)
 
                 # Forward a private notification to the owner's Telegram chat
                 if OWNER_CHAT_ID:
