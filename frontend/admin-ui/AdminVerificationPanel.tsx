@@ -402,8 +402,57 @@ export const AdminVerificationPanel: React.FC = () => {
                   <div style={{ fontSize: "0.9rem", color: "#334155", marginBottom: "6px", whiteSpace: "pre-line" }}>
                     {hr.description}
                   </div>
-                  <div style={{ fontSize: "0.85rem", color: "#0f766e", fontWeight: 600 }}>
+                  <div style={{ fontSize: "0.85rem", color: "#0f766e", fontWeight: 600, marginBottom: "8px" }}>
                     Contact: {hr.contact_info}
+                  </div>
+                  <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                    {(() => {
+                      const raw = hr.contact_info.trim();
+                      const isPhone = /^\+?\d[\d\s-]{6,}$/.test(raw);
+                      const href = isPhone
+                        ? `tel:${raw.replace(/[\s-]/g, "")}`
+                        : `https://t.me/${raw.replace(/^@+/, "")}`;
+                      return (
+                        <a
+                          href={href}
+                          target={isPhone ? undefined : "_blank"}
+                          rel={isPhone ? undefined : "noopener noreferrer"}
+                          style={{
+                            background: "#0284c7",
+                            color: "#fff",
+                            padding: "6px 10px",
+                            borderRadius: "6px",
+                            fontSize: "0.8rem",
+                            fontWeight: 600,
+                            textDecoration: "none",
+                          }}
+                        >
+                          {isPhone ? "Call / SMS" : "Message on Telegram"}
+                        </a>
+                      );
+                    })()}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setNewCategory(hr.category || "medical");
+                        setNewDesc(hr.description || "");
+                        setNewTitle(`${hr.category ? hr.category.charAt(0).toUpperCase() + hr.category.slice(1) : "Student"} support request`);
+                        setMessage(`Pre-filled Post New Campaign from Help Request #${hr.id}.`);
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                      }}
+                      style={{
+                        background: "#0f766e",
+                        color: "#fff",
+                        border: "none",
+                        padding: "6px 10px",
+                        borderRadius: "6px",
+                        fontSize: "0.8rem",
+                        fontWeight: 600,
+                        cursor: "pointer",
+                      }}
+                    >
+                      Create Campaign from This
+                    </button>
                   </div>
                 </div>
               ))}
