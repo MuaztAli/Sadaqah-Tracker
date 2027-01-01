@@ -758,7 +758,7 @@ export default function App() {
                   {helpOpen ? "Close Form" : "Request Support"}
                 </button>
                 <a
-                  href="https://t.me/YourSadaqahBot"
+                  href="https://t.me/SadaqahTracker_bot"
                   target="_blank"
                   rel="noopener noreferrer"
                   style={{ background: "#0284c7", color: "#fff", padding: "9px 14px", borderRadius: "8px", fontWeight: 600, textDecoration: "none", fontSize: "0.85rem" }}
