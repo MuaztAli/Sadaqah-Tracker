@@ -37,6 +37,53 @@ def ensure_default_admin():
         conn.close()
 
 
+
+def _ensure_history_and_tg(conn):
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS admin_history (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            action TEXT NOT NULL,
+            target_type TEXT NOT NULL,
+            target_id INTEGER,
+            details TEXT,
+            created_at TEXT NOT NULL
+        )
+    """)
+    try:
+        conn.execute("ALTER TABLE help_requests ADD COLUMN telegram_chat_id TEXT")
+    except Exception:
+        pass
+    try:
+        conn.execute("ALTER TABLE help_requests ADD COLUMN decision_reason TEXT")
+    except Exception:
+        pass
+
+def _log_history(conn, action, target_type, target_id, details):
+    _ensure_history_and_tg(conn)
+    now = datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
+    conn.execute(
+        "INSERT INTO admin_history (action, target_type, target_id, details, created_at) VALUES (?, ?, ?, ?, ?)",
+        (action, target_type, target_id, details, now),
+    )
+
+def _notify_telegram(chat_id, text):
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    if not token or not chat_id:
+        return False
+    try:
+        import urllib.request as _ureq
+        data = json.dumps({"chat_id": str(chat_id), "text": text}).encode("utf-8")
+        req = _ureq.Request(
+            f"https://api.telegram.org/bot{token}/sendMessage",
+            data=data,
+            headers={"Content-Type": "application/json"},
+        )
+        with _ureq.urlopen(req, timeout=10):
+            return True
+    except Exception as e:
+        print("Telegram notify error:", e)
+        return False
+
 class SadaqahHandler(BaseHTTPRequestHandler):
     def _send_json(self, status_code: int, payload: dict):
         body = json.dumps(payload).encode("utf-8")
@@ -107,6 +154,31 @@ class SadaqahHandler(BaseHTTPRequestHandler):
                 if not row:
                     return self._error(404, "NOT_FOUND", "No pledge found with that reference number.")
                 return self._send_json(200, dict(row))
+            finally:
+                conn.close()
+
+                # GET /api/admin/history (admin-only audit log)
+        if path == "/api/admin/history":
+            if not self._is_admin():
+                return self._error(401, "UNAUTHORIZED", "Admin token required.")
+            conn = get_conn()
+            try:
+                _ensure_history_and_tg(conn)
+                rows = conn.execute(
+                    "SELECT id, action, target_type, target_id, details, created_at FROM admin_history ORDER BY id DESC LIMIT 50"
+                ).fetchall()
+                history = [
+                    {
+                        "id": r[0],
+                        "action": r[1],
+                        "target_type": r[2],
+                        "target_id": r[3],
+                        "details": r[4],
+                        "created_at": r[5],
+                    }
+                    for r in rows
+                ]
+                return self._send_json(200, {"history": history})
             finally:
                 conn.close()
 
@@ -306,7 +378,55 @@ class SadaqahHandler(BaseHTTPRequestHandler):
                 conn.close()
 
         # POST /api/help-requests (public, private submission to committee)
-                # POST /api/admin/help-requests/<id>/delete (admin-only)
+                        # POST /api/admin/help-requests/<id>/decision (admin-only: approve/reject + auto Telegram notify)
+        if path.startswith("/api/admin/help-requests/") and path.endswith("/decision"):
+            if not self._is_admin():
+                return self._error(401, "UNAUTHORIZED", "Admin token required.")
+            try:
+                req_id = int(path.split("/")[4])
+                length = int(self.headers.get("Content-Length", "0"))
+                raw = self.rfile.read(length).decode("utf-8") if length > 0 else "{}"
+                body = json.loads(raw)
+            except Exception:
+                return self._error(400, "INVALID_REQUEST", "Invalid ID or JSON.")
+            action = str(body.get("action") or "").strip().lower()
+            reason = str(body.get("reason") or "").strip()
+            if action not in ("approve", "reject"):
+                return self._error(400, "INVALID_ACTION", "Action must be 'approve' or 'reject'.")
+            new_status = "approved" if action == "approve" else "rejected"
+            conn = get_conn()
+            try:
+                _ensure_history_and_tg(conn)
+                row = conn.execute(
+                    "SELECT category, contact_info, telegram_chat_id FROM help_requests WHERE id = ?",
+                    (req_id,),
+                ).fetchone()
+                if not row:
+                    return self._error(404, "NOT_FOUND", "Help request not found.")
+                cat, contact, tg_chat_id = row[0], row[1], row[2]
+                conn.execute(
+                    "UPDATE help_requests SET status = ?, decision_reason = ? WHERE id = ?",
+                    (new_status, reason, req_id),
+                )
+                detail = f"Help Request #{req_id} ({cat}, {contact}) {new_status}" + (f" — Reason: {reason}" if reason else "")
+                _log_history(conn, new_status, "help_request", req_id, detail)
+                conn.commit()
+            finally:
+                conn.close()
+            notified = False
+            if tg_chat_id:
+                if action == "approve":
+                    msg_text = "✅ Assalamu Alaikum! Your help request has been APPROVED by the Verification Committee."
+                    if reason:
+                        msg_text += f"\n\nNote: {reason}"
+                else:
+                    msg_text = "❌ Assalamu Alaikum. Your help request could not be approved at this time."
+                    if reason:
+                        msg_text += f"\n\nReason: {reason}"
+                notified = _notify_telegram(tg_chat_id, msg_text)
+            return self._send_json(200, {"ok": True, "status": new_status, "notified": notified})
+
+        # POST /api/admin/help-requests/<id>/delete (admin-only)
         if path.startswith("/api/admin/help-requests/") and path.endswith("/delete"):
             if not self._is_admin():
                 return self._error(401, "UNAUTHORIZED", "Admin token required.")
@@ -334,6 +454,7 @@ class SadaqahHandler(BaseHTTPRequestHandler):
             description = str(body.get("description") or "").strip()
             contact_info = str(body.get("contact_info") or "").strip()
             keep_private = 1 if body.get("keep_private", True) else 0
+            telegram_chat_id = str(body.get("telegram_chat_id") or "").strip()
 
             if not description or not contact_info:
                 return self._error(400, "VALIDATION_ERROR", "Description and contact info are required.")
@@ -341,10 +462,11 @@ class SadaqahHandler(BaseHTTPRequestHandler):
             now = datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
             conn = get_conn()
             try:
+                _ensure_history_and_tg(conn)
                 cur = conn.execute(
-                    "INSERT INTO help_requests (category, description, contact_info, keep_private, status, created_at) "
-                    "VALUES (?, ?, ?, ?, 'new', ?)",
-                    (category, description, contact_info, keep_private, now),
+                    "INSERT INTO help_requests (category, description, contact_info, keep_private, status, created_at, telegram_chat_id) "
+                    "VALUES (?, ?, ?, ?, 'new', ?, ?)",
+                    (category, description, contact_info, keep_private, now, telegram_chat_id),
                 )
                 conn.commit()
                 return self._send_json(201, {

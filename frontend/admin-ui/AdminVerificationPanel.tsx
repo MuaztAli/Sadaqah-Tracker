@@ -532,7 +532,7 @@ export const AdminVerificationPanel: React.FC = () => {
                       }}
                       style={{ background: "#059669", color: "#fff", border: "none", padding: "6px 11px", borderRadius: "6px", fontSize: "0.8rem", fontWeight: 600, cursor: "pointer" }}
                     >
-                      Approve
+                      {hr.status === "approved" ? "Approved" : "Approve"}
                     </button>
                     <button
                       onClick={async () => {
@@ -551,7 +551,7 @@ export const AdminVerificationPanel: React.FC = () => {
                       }}
                       style={{ background: "#dc2626", color: "#fff", border: "none", padding: "6px 11px", borderRadius: "6px", fontSize: "0.8rem", fontWeight: 600, cursor: "pointer" }}
                     >
-                      Reject
+                      {hr.status === "rejected" ? "Rejected" : "Reject"}
                     </button>
                     <button
                       type="button"
