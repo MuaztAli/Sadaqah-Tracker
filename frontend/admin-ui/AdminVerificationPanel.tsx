@@ -453,6 +453,30 @@ export const AdminVerificationPanel: React.FC = () => {
                     >
                       Create Campaign from This
                     </button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        if (!window.confirm("Delete this help request?")) return;
+                        const res = await fetch(`${API_BASE}/api/admin/help-requests/${hr.id}/delete`, {
+                          method: "POST",
+                          headers: { Authorization: `Bearer ${token}` },
+                        });
+                        if (res.ok) {
+                          setHelpRequests((prev) => prev.filter((item) => item.id !== hr.id));
+                        }
+                      }}
+                      style={{
+                        background: "#fee2e2",
+                        color: "#b91c1c",
+                        border: "none",
+                        borderRadius: "8px",
+                        padding: "8px 12px",
+                        fontWeight: 600,
+                        cursor: "pointer",
+                      }}
+                    >
+                      Delete
+                    </button>
                   </div>
                 </div>
               ))}
