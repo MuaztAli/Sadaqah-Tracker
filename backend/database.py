@@ -11,15 +11,23 @@ if USE_PG:
     import psycopg2.extras
 
 
+class _PGRow(dict):
+    def __getitem__(self, key):
+        if isinstance(key, int):
+            return list(self.values())[key]
+        return super().__getitem__(key)
+
+
 class _PGCursorWrapper:
     def __init__(self, cur):
         self._cur = cur
 
     def fetchone(self):
-        return self._cur.fetchone()
+        row = self._cur.fetchone()
+        return _PGRow(row) if row is not None else None
 
     def fetchall(self):
-        return self._cur.fetchall()
+        return [_PGRow(r) for r in self._cur.fetchall()]
 
     @property
     def lastrowid(self):
