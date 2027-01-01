@@ -387,7 +387,31 @@ export const AdminVerificationPanel: React.FC = () => {
                 <textarea value={editDesc} onChange={(e) => setEditDesc(e.target.value)} placeholder="Why is this needed?" rows={3} style={{ width: "100%", minWidth: 0, minHeight: "64px", lineHeight: 1.4, resize: "vertical", boxSizing: "border-box", padding: "8px", borderRadius: "6px", border: "1px solid #cbd5e1" }} />
                 <input value={editAccountName} onChange={(e) => setEditAccountName(e.target.value)} placeholder="Account holder name (e.g., Abebe Kebede)" style={{ width: "100%", minWidth: 0, boxSizing: "border-box", padding: "8px", borderRadius: "6px", border: "1px solid #cbd5e1" }} />
                 <input value={editAccount} onChange={(e) => setEditAccount(e.target.value)} placeholder="Receiving account details (CBE / Telebirr)" style={{ width: "100%", minWidth: 0, boxSizing: "border-box", padding: "8px", borderRadius: "6px", border: "1px solid #cbd5e1" }} />
-                <input value={editPhoto} onChange={(e) => setEditPhoto(e.target.value)} placeholder="Photo URL (shown blurred to donors)" style={{ width: "100%", minWidth: 0, boxSizing: "border-box", padding: "8px", borderRadius: "6px", border: "1px solid #cbd5e1" }} />
+                <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      const reader = new FileReader();
+                      reader.onload = () => {
+                        if (typeof reader.result === "string") setEditPhoto(reader.result);
+                      };
+                      reader.readAsDataURL(file);
+                    }}
+                    style={{ width: "100%", fontSize: "13px" }}
+                  />
+                  <input value={editPhoto} onChange={(e) => setEditPhoto(e.target.value)} placeholder="Or paste optional photo URL (saved permanently)" style={{ width: "100%", minWidth: 0, boxSizing: "border-box", padding: "8px", borderRadius: "6px", border: "1px solid #cbd5e1" }} />
+                  {editPhoto && (
+                    <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                      <img src={editPhoto} alt="Preview" style={{ width: "56px", height: "56px", objectFit: "cover", borderRadius: "6px", border: "1px solid #cbd5e1" }} />
+                      <button type="button" onClick={() => setEditPhoto("")} style={{ padding: "4px 8px", borderRadius: "6px", border: "1px solid #cbd5e1", background: "#fff", cursor: "pointer", fontSize: "12px" }}>
+                        Remove
+                      </button>
+                    </div>
+                  )}
+                </div>
                 <div style={{ display: "flex", gap: "8px" }}>
                   <button onClick={() => handleSaveEdit(c.id)} style={{ background: "#0f766e", color: "#fff", border: "none", padding: "7px 14px", borderRadius: "6px", fontWeight: 600, cursor: "pointer" }}>Save Changes</button>
                   <button onClick={() => setEditingId(null)} style={{ background: "#e2e8f0", border: "none", padding: "7px 14px", borderRadius: "6px", cursor: "pointer" }}>Cancel</button>
