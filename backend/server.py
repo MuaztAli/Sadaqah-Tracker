@@ -41,7 +41,7 @@ def ensure_default_admin():
 def _ensure_history_and_tg(conn):
     conn.execute("""
         CREATE TABLE IF NOT EXISTS admin_history (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            id SERIAL PRIMARY KEY,
             action TEXT NOT NULL,
             target_type TEXT NOT NULL,
             target_id INTEGER,
