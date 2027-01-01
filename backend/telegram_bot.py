@@ -42,6 +42,7 @@ def save_help_request(category, description, contact_info, telegram_chat_id=None
         "category": category,
         "description": description,
         "contact_info": contact_info,
+        "telegram_chat_id": str(telegram_chat_id) if telegram_chat_id else "",
         "keep_private": True,
     }).encode("utf-8")
     req = urllib.request.Request(
