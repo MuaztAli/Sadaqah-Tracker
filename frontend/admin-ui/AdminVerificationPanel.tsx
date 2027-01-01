@@ -561,7 +561,7 @@ export const AdminVerificationPanel: React.FC = () => {
                     <input value={customReason} onChange={(e) => setCustomReason(e.target.value)} placeholder="Type custom rejection reason..." style={{ padding: "7px", borderRadius: "6px", border: "1px solid #fca5a5" }} />
                   )}
                   <div style={{ display: "flex", gap: "8px" }}>
-                    <button onClick={() => handleConfirmReject(p.id)} style={{ background: "#dc2626", color: "#fff", border: "none", padding: "6px 12px", borderRadius: "6px", fontWeight: 600, cursor: "pointer" }}>Confirm Reject</button>
+                    <button onClick={() => { if (window.confirm(`Reject pledge #${p.id} (Ref: ${p.reference_number})?`)) handleConfirmReject(p.id); }} style={{ background: "#dc2626", color: "#fff", border: "none", padding: "6px 12px", borderRadius: "6px", fontWeight: 600, cursor: "pointer" }}>Confirm Reject</button>
                     <button onClick={() => setRejectingId(null)} style={{ background: "#e2e8f0", border: "none", padding: "6px 12px", borderRadius: "6px", cursor: "pointer" }}>Cancel</button>
                   </div>
                 </div>
