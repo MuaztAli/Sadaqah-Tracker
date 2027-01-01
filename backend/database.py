@@ -41,6 +41,7 @@ def init_db():
                 is_anonymous INTEGER NOT NULL DEFAULT 1,
                 status TEXT NOT NULL DEFAULT 'pending'
                     CHECK(status IN ('pending', 'approved', 'rejected')),
+                rejection_reason TEXT DEFAULT '',
                 created_at TEXT NOT NULL,
                 FOREIGN KEY (campaign_id) REFERENCES campaigns(id)
             );
@@ -66,6 +67,11 @@ def init_db():
                 conn.execute(f"ALTER TABLE campaigns ADD COLUMN {col_def};")
             except sqlite3.OperationalError:
                 pass
+
+        try:
+            conn.execute("ALTER TABLE pledges ADD COLUMN rejection_reason TEXT DEFAULT '';")
+        except sqlite3.OperationalError:
+            pass
 
         # Seed one demo campaign if empty (800 / 1000 ETB open for the 90-second demo)
         existing = conn.execute("SELECT COUNT(*) FROM campaigns").fetchone()[0]
