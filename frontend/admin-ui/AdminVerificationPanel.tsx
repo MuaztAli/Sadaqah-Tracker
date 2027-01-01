@@ -43,6 +43,7 @@ export const AdminVerificationPanel: React.FC = () => {
 
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [pending, setPending] = useState<PendingPledge[]>([]);
+  const [helpRequests, setHelpRequests] = useState<HelpRequest[]>([]);
   const [message, setMessage] = useState<string | null>(null);
 
   // Create campaign form
@@ -73,6 +74,16 @@ export const AdminVerificationPanel: React.FC = () => {
       setCampaigns(Array.isArray(cData) ? cData : cData.campaigns || cData.data || []);
 
       if (activeToken) {
+        try {
+          const hrRes = await fetch(`${API_BASE}/api/admin/help-requests`, {
+            headers: { Authorization: `Bearer ${activeToken}` },
+          });
+          if (hrRes.ok) {
+            const hrData = await hrRes.json();
+            setHelpRequests(hrData.help_requests || []);
+          }
+        } catch {}
+
         const pRes = await fetch(`${API_BASE}/api/admin/pledges?status=pending`, {
           headers: { Authorization: `Bearer ${activeToken}` },
         });
@@ -365,6 +376,41 @@ export const AdminVerificationPanel: React.FC = () => {
 
       {/* PENDING PLEDGES */}
       <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: "12px", padding: "18px", display: "grid", gap: "12px" }}>
+        <div style={{ marginBottom: "18px", paddingBottom: "14px", borderBottom: "1px solid #e2e8f0" }}>
+          <h3 style={{ margin: "0 0 10px", color: "#0f172a" }}>
+            Private Help Requests ({helpRequests.length})
+          </h3>
+          {helpRequests.length === 0 ? (
+            <div style={{ color: "#64748b", fontSize: "0.9rem" }}>
+              No help requests yet.
+            </div>
+          ) : (
+            <div style={{ display: "grid", gap: "10px" }}>
+              {helpRequests.map((hr) => (
+                <div
+                  key={hr.id}
+                  style={{
+                    border: "1px solid #e2e8f0",
+                    borderRadius: "10px",
+                    padding: "12px",
+                    background: "#f8fafc",
+                  }}
+                >
+                  <div style={{ fontWeight: 700, color: "#0f172a", marginBottom: "4px" }}>
+                    #{hr.id} · {hr.category} {hr.keep_private ? "· Private" : ""}
+                  </div>
+                  <div style={{ fontSize: "0.9rem", color: "#334155", marginBottom: "6px", whiteSpace: "pre-line" }}>
+                    {hr.description}
+                  </div>
+                  <div style={{ fontSize: "0.85rem", color: "#0f766e", fontWeight: 600 }}>
+                    Contact: {hr.contact_info}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
         <h3 style={{ margin: 0 }}>Pending Pledges (Oldest First)</h3>
         {pending.length === 0 ? (
           <div style={{ color: "#64748b" }}>All caught up! No pending pledges remaining to review.</div>
