@@ -96,6 +96,37 @@ export const CampaignCard: React.FC<CampaignCardProps> = ({ campaign, onSelect }
         <span>Remaining: {remaining.toLocaleString()} ETB</span>
       </div>
 
+      {/* Public Transparency / Activity Timeline */}
+      <div
+        style={{
+          marginTop: "12px",
+          paddingTop: "10px",
+          borderTop: "1px solid #e2e8f0",
+          display: "grid",
+          gridTemplateColumns: "repeat(4, 1fr)",
+          gap: "4px",
+          textAlign: "center",
+          fontSize: "0.7rem",
+        }}
+      >
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "3px" }}>
+          <span style={{ width: "8px", height: "8px", borderRadius: "999px", backgroundColor: "#059669" }} />
+          <span style={{ fontWeight: 600, color: "#0F172A" }}>Created</span>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "3px" }}>
+          <span style={{ width: "8px", height: "8px", borderRadius: "999px", backgroundColor: campaign.verified_amount > 0 ? "#059669" : "#cbd5e1" }} />
+          <span style={{ fontWeight: 600, color: "#0F172A" }}>Verified</span>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "3px" }}>
+          <span style={{ width: "8px", height: "8px", borderRadius: "999px", backgroundColor: pct >= 100 ? "#059669" : "#D97706" }} />
+          <span style={{ fontWeight: 600, color: pct >= 100 ? "#059669" : "#B45309" }}>{pct >= 100 ? "Reached" : `${pct}%`}</span>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "3px" }}>
+          <span style={{ width: "8px", height: "8px", borderRadius: "999px", backgroundColor: campaign.status === "delivered" ? "#059669" : "#cbd5e1" }} />
+          <span style={{ fontWeight: 600, color: campaign.status === "delivered" ? "#059669" : "#64748b" }}>Delivered</span>
+        </div>
+      </div>
+
       <div style={{ marginTop: "10px", fontSize: "0.78rem", fontWeight: 600, color: "#0F172A" }}>
         Click to view details & donate →
       </div>
