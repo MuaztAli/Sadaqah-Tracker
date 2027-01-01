@@ -25,6 +25,16 @@ interface PendingPledge {
   campaign_status?: string;
 }
 
+interface HelpRequest {
+  id: number;
+  category: string;
+  description: string;
+  contact_info: string;
+  keep_private: number;
+  status: string;
+  created_at: string;
+}
+
 export const AdminVerificationPanel: React.FC = () => {
   const [token, setToken] = useState<string>(() => localStorage.getItem("admin_token") || "");
   const [email, setEmail] = useState("admin@sadaqah.ju");
