@@ -37,7 +37,7 @@ def tg_call(method, payload=None):
     with urllib.request.urlopen(req, timeout=30) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
-def save_help_request(category, description, contact_info):
+def save_help_request(category, description, contact_info, telegram_chat_id=None):
     data = json.dumps({
         "category": category,
         "description": description,
@@ -116,7 +116,7 @@ def main():
 
                 lower = text.lower()
                 category = "medical" if "med" in lower else "tuition" if "tuition" in lower or "school" in lower else "food" if "food" in lower or "iftar" in lower else "emergency"
-                save_help_request(category, text, contact)
+                save_help_request(category, text, contact, chat_id)
 
                 # Forward a private notification to the owner's Telegram chat
                 if OWNER_CHAT_ID:
