@@ -84,6 +84,7 @@ export async function fetchProtectedReceiptBlobUrl(
   receiptUrl: string,
   token: string
 ): Promise<string> {
+  if (receiptUrl.startsWith("data:")) return receiptUrl;
   const url = receiptUrl.startsWith("http")
     ? receiptUrl
     : `${SERVER_ORIGIN}${receiptUrl}`;
