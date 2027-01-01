@@ -42,6 +42,13 @@ export const DonorPortal: React.FC<DonorPortalProps> = () => {
       if (selectedCampaign) {
         const updated = list.find((c: Campaign) => c.id === selectedCampaign.id);
         if (updated) setSelectedCampaign(updated);
+      } else {
+        const params = new URLSearchParams(window.location.search);
+        const cid = Number(params.get("campaign"));
+        if (cid) {
+          const found = list.find((c: Campaign) => c.id === cid);
+          if (found) setSelectedCampaign(found);
+        }
       }
     } catch {
       setError("Failed to load campaigns. Make sure the backend is running on https://sadaqah-tracker-api.onrender.com.");
@@ -157,7 +164,12 @@ export const DonorPortal: React.FC<DonorPortalProps> = () => {
       {selectedCampaign ? (
         <div style={{ display: "grid", gap: "16px" }}>
           <button
-            onClick={() => setSelectedCampaign(null)}
+            onClick={() => {
+              setSelectedCampaign(null);
+              const url = new URL(window.location.href);
+              url.searchParams.delete("campaign");
+              window.history.replaceState({}, "", url.toString());
+            }}
             style={{
               width: "fit-content",
               background: "#e2e8f0",
@@ -263,7 +275,7 @@ export const DonorPortal: React.FC<DonorPortalProps> = () => {
               <button
                 type="button"
                 onClick={() => {
-                  const url = window.location.href;
+                  const url = `${window.location.origin}/?campaign=${selectedCampaign.id}`;
                   if (navigator.clipboard && navigator.clipboard.writeText) {
                     navigator.clipboard.writeText(url).then(() => {
                       setCopiedLink(true);
@@ -285,7 +297,7 @@ export const DonorPortal: React.FC<DonorPortalProps> = () => {
                 {copiedLink ? "Link Copied!" : "Copy Link"}
               </button>
               <a
-                href={`https://t.me/share/url?url=${encodeURIComponent(window.location.href)}&text=${encodeURIComponent(
+                href={`https://t.me/share/url?url=${encodeURIComponent(`${window.location.origin}/?campaign=${selectedCampaign.id}`)}&text=${encodeURIComponent(
                   `Support "${selectedCampaign.title}" on Sadaqah Tracker (Goal: ${selectedCampaign.target_amount.toLocaleString()} ETB)`
                 )}`}
                 target="_blank"

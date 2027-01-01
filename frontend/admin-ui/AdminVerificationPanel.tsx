@@ -304,7 +304,26 @@ export const AdminVerificationPanel: React.FC = () => {
                   Goal: {c.verified_amount.toLocaleString()} / {c.target_amount.toLocaleString()} ETB · Status: <strong>{c.status.toUpperCase()}</strong>
                 </div>
               </div>
-              <div style={{ display: "flex", gap: "8px" }}>
+              <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                <button
+                  onClick={() => {
+                    const url = `${window.location.origin}/?campaign=${c.id}`;
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                      navigator.clipboard.writeText(url).then(() => setMessage(`Copied link for Campaign #${c.id}!`));
+                    }
+                  }}
+                  style={{ background: "#e0f2fe", color: "#0369a1", border: "none", padding: "6px 12px", borderRadius: "6px", fontWeight: 600, cursor: "pointer" }}
+                >
+                  Copy Link
+                </button>
+                <a
+                  href={`https://t.me/share/url?url=${encodeURIComponent(`${window.location.origin}/?campaign=${c.id}`)}&text=${encodeURIComponent(`Support "${c.title}" on Sadaqah Tracker (Goal: ${c.target_amount.toLocaleString()} ETB)`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ background: "#0088cc", color: "#fff", textDecoration: "none", padding: "6px 12px", borderRadius: "6px", fontWeight: 600, display: "inline-block" }}
+                >
+                  Telegram
+                </a>
                 <button onClick={() => startEdit(c)} style={{ background: "#e2e8f0", border: "none", padding: "6px 12px", borderRadius: "6px", fontWeight: 600, cursor: "pointer" }}>
                   Edit Details
                 </button>
