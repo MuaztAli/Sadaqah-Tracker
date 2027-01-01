@@ -26,6 +26,7 @@ export const DonorPortal: React.FC<DonorPortalProps> = () => {
 
   // Anonymous pledge status lookup
   const [statusRef, setStatusRef] = useState("");
+  const [copiedLink, setCopiedLink] = useState(false);
   const [statusResult, setStatusResult] = useState<PledgeStatusResult | null>(null);
   const [statusError, setStatusError] = useState<string | null>(null);
   const [checkingStatus, setCheckingStatus] = useState(false);
@@ -255,6 +256,53 @@ export const DonorPortal: React.FC<DonorPortalProps> = () => {
               <div style={{ fontSize: "0.94rem", color: "#0f172a", fontWeight: 600, whiteSpace: "pre-line" }}>
                 {selectedCampaign.account_info || "Admin has not posted receiving account details for this campaign yet."}
               </div>
+            </div>
+
+            {/* Share Campaign */}
+            <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
+              <button
+                type="button"
+                onClick={() => {
+                  const url = window.location.href;
+                  if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(url).then(() => {
+                      setCopiedLink(true);
+                      setTimeout(() => setCopiedLink(false), 2000);
+                    });
+                  }
+                }}
+                style={{
+                  backgroundColor: "#e2e8f0",
+                  color: "#0f172a",
+                  border: "none",
+                  padding: "8px 14px",
+                  borderRadius: "8px",
+                  fontSize: "0.85rem",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
+              >
+                {copiedLink ? "Link Copied!" : "Copy Link"}
+              </button>
+              <a
+                href={`https://t.me/share/url?url=${encodeURIComponent(window.location.href)}&text=${encodeURIComponent(
+                  `Support "${selectedCampaign.title}" on Sadaqah Tracker (Goal: ${selectedCampaign.target_amount.toLocaleString()} ETB)`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  backgroundColor: "#0088cc",
+                  color: "#ffffff",
+                  textDecoration: "none",
+                  padding: "8px 14px",
+                  borderRadius: "8px",
+                  fontSize: "0.85rem",
+                  fontWeight: 600,
+                  display: "inline-block",
+                }}
+              >
+                Share on Telegram
+              </a>
             </div>
 
             {/* Redacted Delivery Proof if available */}
