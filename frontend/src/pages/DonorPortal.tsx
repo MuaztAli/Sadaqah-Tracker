@@ -384,11 +384,24 @@ export const DonorPortal: React.FC<DonorPortalProps> = () => {
               <strong>Status:</strong>{" "}
               <span style={{ textTransform: "uppercase", fontWeight: 700 }}>{statusResult.status}</span>
             </div>
+            {statusResult.status === "verified" && (
+              <div style={{ marginTop: "6px", color: "#065f46", fontSize: "0.84rem" }}>
+                Your contribution is verified and counted toward the campaign goal.
+              </div>
+            )}
+            {statusResult.status === "pending" && (
+              <div style={{ marginTop: "6px", color: "#92400e", fontSize: "0.84rem" }}>
+                Receipt submitted — waiting for an authorized administrator to verify.
+              </div>
+            )}
             {statusResult.status === "rejected" && (
               <div style={{ marginTop: "6px", color: "#991b1b" }}>
                 <strong>Reason:</strong> {statusResult.rejection_reason || "No reason provided by admin."}
               </div>
             )}
+            <div style={{ marginTop: "8px", fontSize: "0.78rem", color: "#64748b" }}>
+              Privacy protected: returns minimum status only — never donor phone numbers or receipt files.
+            </div>
           </div>
         )}
       </div>
