@@ -63,3 +63,32 @@ input, select, textarea, button {
     flex-wrap: wrap !important;
   }
 }
+
+/* Ensure readable dark text inside white cards in dark mode */
+div[style*="background: #fff"],
+div[style*="background:#fff"],
+div[style*="background: rgb(255, 255, 255)"] {
+  color: #0f172a;
+}
+
+div[style*="background: #fff"] h1,
+div[style*="background: #fff"] h2,
+div[style*="background: #fff"] h3,
+div[style*="background: #fff"] h4,
+div[style*="background:#fff"] h1,
+div[style*="background:#fff"] h2,
+div[style*="background:#fff"] h3,
+div[style*="background:#fff"] h4 {
+  color: #0f172a;
+}
+
+/* Ensure footer links stay crisp and readable on the dark footer */
+footer a,
+footer button {
+  color: #f8fafc !important;
+}
+
+footer a:hover,
+footer button:hover {
+  color: #99f6e4 !important;
+}
