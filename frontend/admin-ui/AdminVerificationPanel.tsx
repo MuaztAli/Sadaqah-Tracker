@@ -40,12 +40,14 @@ export const AdminVerificationPanel: React.FC = () => {
   const [newCategory, setNewCategory] = useState("medical");
   const [newTarget, setNewTarget] = useState("");
   const [newDesc, setNewDesc] = useState("");
+  const [newAccountName, setNewAccountName] = useState("");
   const [newAccount, setNewAccount] = useState("");
   const [newPhoto, setNewPhoto] = useState("");
 
   // Edit campaign state
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editDesc, setEditDesc] = useState("");
+  const [editAccountName, setEditAccountName] = useState("");
   const [editAccount, setEditAccount] = useState("");
   const [editPhoto, setEditPhoto] = useState("");
 
@@ -124,7 +126,7 @@ export const AdminVerificationPanel: React.FC = () => {
         category: newCategory,
         target_amount: targetNum,
         description: newDesc.trim(),
-        account_info: newAccount.trim(),
+        account_info: newAccountName.trim() ? `${newAccountName.trim()} — ${newAccount.trim()}` : newAccount.trim(),
         photo_url: newPhoto.trim(),
       }),
     });
@@ -132,6 +134,7 @@ export const AdminVerificationPanel: React.FC = () => {
       setNewTitle("");
       setNewTarget("");
       setNewDesc("");
+      setNewAccountName("");
       setNewAccount("");
       setNewPhoto("");
       setMessage("New campaign posted!");
@@ -145,7 +148,15 @@ export const AdminVerificationPanel: React.FC = () => {
   const startEdit = (c: Campaign) => {
     setEditingId(c.id);
     setEditDesc(c.description || "");
-    setEditAccount(c.account_info || "");
+    const rawAcct = c.account_info || "";
+    const parts = rawAcct.split(" — ");
+    if (parts.length > 1) {
+      setEditAccountName(parts[0].trim());
+      setEditAccount(parts.slice(1).join(" — ").trim());
+    } else {
+      setEditAccountName("");
+      setEditAccount(rawAcct);
+    }
     setEditPhoto(c.photo_url || "");
   };
 
@@ -155,7 +166,7 @@ export const AdminVerificationPanel: React.FC = () => {
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
       body: JSON.stringify({
         description: editDesc.trim(),
-        account_info: editAccount.trim(),
+        account_info: editAccountName.trim() ? `${editAccountName.trim()} — ${editAccount.trim()}` : editAccount.trim(),
         photo_url: editPhoto.trim(),
       }),
     });
@@ -272,6 +283,7 @@ export const AdminVerificationPanel: React.FC = () => {
             <input type="number" value={newTarget} onChange={(e) => setNewTarget(e.target.value)} placeholder="Goal (ETB)" style={{ width: "100%", minWidth: 0, boxSizing: "border-box", padding: "8px 10px", borderRadius: "8px", border: "1px solid #cbd5e1" }} />
           </div>
           <textarea value={newDesc} onChange={(e) => setNewDesc(e.target.value)} placeholder="Why is this needed? (Short story for donors)" rows={3} style={{ width: "100%", minWidth: 0, minHeight: "64px", lineHeight: 1.4, resize: "vertical", boxSizing: "border-box", padding: "8px 10px", borderRadius: "8px", border: "1px solid #cbd5e1" }} />
+          <input value={newAccountName} onChange={(e) => setNewAccountName(e.target.value)} placeholder="Account holder name (e.g., Abebe Kebede)" style={{ width: "100%", minWidth: 0, boxSizing: "border-box", padding: "8px 10px", borderRadius: "8px", border: "1px solid #cbd5e1" }} />
           <input value={newAccount} onChange={(e) => setNewAccount(e.target.value)} placeholder="Receiving Account (e.g., CBE: 1000123456789 / Telebirr: 09...)" style={{ width: "100%", minWidth: 0, boxSizing: "border-box", padding: "8px 10px", borderRadius: "8px", border: "1px solid #cbd5e1" }} />
           <input value={newPhoto} onChange={(e) => setNewPhoto(e.target.value)} placeholder="Optional photo URL (automatically blurred for privacy)" style={{ width: "100%", minWidth: 0, boxSizing: "border-box", padding: "8px 10px", borderRadius: "8px", border: "1px solid #cbd5e1" }} />
           <button type="submit" style={{ width: "fit-content", background: "#0f766e", color: "#fff", border: "none", padding: "9px 16px", borderRadius: "8px", fontWeight: 600, cursor: "pointer" }}>
@@ -309,6 +321,7 @@ export const AdminVerificationPanel: React.FC = () => {
             {editingId === c.id && (
               <div style={{ display: "grid", gap: "8px", background: "#f8fafc", padding: "12px", borderRadius: "8px", marginTop: "6px" }}>
                 <textarea value={editDesc} onChange={(e) => setEditDesc(e.target.value)} placeholder="Why is this needed?" rows={3} style={{ width: "100%", minWidth: 0, minHeight: "64px", lineHeight: 1.4, resize: "vertical", boxSizing: "border-box", padding: "8px", borderRadius: "6px", border: "1px solid #cbd5e1" }} />
+                <input value={editAccountName} onChange={(e) => setEditAccountName(e.target.value)} placeholder="Account holder name (e.g., Abebe Kebede)" style={{ width: "100%", minWidth: 0, boxSizing: "border-box", padding: "8px", borderRadius: "6px", border: "1px solid #cbd5e1" }} />
                 <input value={editAccount} onChange={(e) => setEditAccount(e.target.value)} placeholder="Receiving account details (CBE / Telebirr)" style={{ width: "100%", minWidth: 0, boxSizing: "border-box", padding: "8px", borderRadius: "6px", border: "1px solid #cbd5e1" }} />
                 <input value={editPhoto} onChange={(e) => setEditPhoto(e.target.value)} placeholder="Photo URL (shown blurred to donors)" style={{ width: "100%", minWidth: 0, boxSizing: "border-box", padding: "8px", borderRadius: "6px", border: "1px solid #cbd5e1" }} />
                 <div style={{ display: "flex", gap: "8px" }}>
