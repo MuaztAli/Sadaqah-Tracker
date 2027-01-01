@@ -1,7 +1,9 @@
 import json
 import os
+import threading
 import time
 import urllib.request
+from http.server import BaseHTTPRequestHandler, HTTPServer
 
 BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
 API_URL = os.environ.get("SADAQAH_API_URL", "https://sadaqah-tracker-api.onrender.com/api/help-requests")
@@ -10,6 +12,18 @@ if not BOT_TOKEN:
     raise SystemExit("Set TELEGRAM_BOT_TOKEN environment variable first.")
 
 TG_API = f"https://api.telegram.org/bot{BOT_TOKEN}"
+
+class HealthHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b"Sadaqah Tracker Telegram Bot is running")
+    def log_message(self, format, *args):
+        return
+
+def start_health_server():
+    port = int(os.environ.get("PORT", "10000"))
+    HTTPServer(("0.0.0.0", port), HealthHandler).serve_forever()
 
 def tg_call(method, payload=None):
     data = json.dumps(payload or {}).encode("utf-8")
@@ -37,6 +51,7 @@ def save_help_request(category, description, contact_info):
         return resp.status
 
 def main():
+    threading.Thread(target=start_health_server, daemon=True).start()
     print("Sadaqah Tracker Telegram Bot is running...")
     offset = 0
     while True:
