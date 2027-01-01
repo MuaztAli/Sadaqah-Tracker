@@ -57,6 +57,11 @@ def _ensure_history_and_tg(conn):
         conn.execute("ALTER TABLE help_requests ADD COLUMN decision_reason TEXT")
     except Exception:
         pass
+    try:
+        conn.execute("ALTER TABLE help_requests DROP CONSTRAINT IF EXISTS help_requests_status_check")
+        conn.execute("ALTER TABLE help_requests ADD CONSTRAINT help_requests_status_check CHECK (status IN ('new', 'pending', 'reviewed', 'approved', 'rejected', 'closed'))")
+    except Exception:
+        pass
 
 def _log_history(conn, action, target_type, target_id, details):
     _ensure_history_and_tg(conn)
