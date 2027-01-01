@@ -341,6 +341,7 @@ export const DonorPortal: React.FC<DonorPortalProps> = () => {
               borderRadius: "8px",
               border: "1px solid #cbd5e1",
               fontSize: "0.9rem",
+              color: "#0f172a",
             }}
           />
           <button
@@ -370,13 +371,14 @@ export const DonorPortal: React.FC<DonorPortalProps> = () => {
               padding: "12px 14px",
               borderRadius: "8px",
               backgroundColor:
-                statusResult.status === "verified"
+                ["verified", "approved"].includes((statusResult.status || "").toLowerCase())
                   ? "#f0fdf4"
                   : statusResult.status === "rejected"
                   ? "#fef2f2"
                   : "#fffbeb",
               border: "1px solid #e2e8f0",
               fontSize: "0.9rem",
+              color: "#0f172a",
             }}
           >
             <div>
@@ -384,7 +386,7 @@ export const DonorPortal: React.FC<DonorPortalProps> = () => {
               <strong>Status:</strong>{" "}
               <span style={{ textTransform: "uppercase", fontWeight: 700 }}>{statusResult.status}</span>
             </div>
-            {statusResult.status === "verified" && (
+            {["verified", "approved"].includes((statusResult.status || "").toLowerCase()) && (
               <div style={{ marginTop: "6px", color: "#065f46", fontSize: "0.84rem" }}>
                 Your contribution is verified and counted toward the campaign goal.
               </div>
