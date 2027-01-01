@@ -151,7 +151,7 @@ export const AdminVerificationPanel: React.FC = () => {
     const rawAcct = c.account_info || "";
     const parts = rawAcct.split(" — ");
     if (parts.length > 1) {
-      setEditAccountName(parts[0].trim());
+      setEditAccountName((parts[0] ?? "").trim());
       setEditAccount(parts.slice(1).join(" — ").trim());
     } else {
       setEditAccountName("");
