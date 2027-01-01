@@ -17,3 +17,7 @@
 2. Switch to your feature branch (or create it): `git checkout -b <branch-name>`
 3. Commit and push changes, then open a Pull Request into **`Staging`**.
 4. After full integration testing, merge **`Staging` → `main`**.
+
+## PR Review Rules
+- No direct pushes to `main` — always merge via Pull Request after testing.
+- Ensure at least one teammate reviews the PR and confirms no broken builds before merging into `Staging` or `main`.
