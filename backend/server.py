@@ -1,3 +1,4 @@
+import base64
 from email.parser import BytesParser
 from email.policy import default as email_default
 import hashlib
@@ -405,10 +406,9 @@ class SadaqahHandler(BaseHTTPRequestHandler):
             if ext not in (".jpg", ".jpeg", ".png", ".webp"):
                 return self._error(400, "VALIDATION_ERROR", "receipt must be an image file (.jpg, .png, .webp).")
 
-            saved_name = f"{uuid.uuid4().hex}{ext}"
-            with open(os.path.join(RECEIPTS_DIR, saved_name), "wb") as out:
-                out.write(receipt_bytes)
-            receipt_url = f"/uploads/receipts/{saved_name}"
+            mime = "image/png" if ext == ".png" else ("image/webp" if ext == ".webp" else "image/jpeg")
+            b64 = base64.b64encode(receipt_bytes).decode("ascii")
+            receipt_url = f"data:{mime};base64,{b64}"
 
             conn = get_conn()
             try:
