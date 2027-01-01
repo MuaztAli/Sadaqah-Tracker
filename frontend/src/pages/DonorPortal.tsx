@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-  const [copiedAccount, setCopiedAccount] = useState(false);
 import { CampaignCard, type Campaign } from "../components/CampaignCard";
 import { PledgeForm } from "../components/PledgeForm";
 
@@ -20,6 +19,7 @@ interface PledgeStatusResult {
 }
 
 export const DonorPortal: React.FC<DonorPortalProps> = () => {
+  const [copiedAccount, setCopiedAccount] = useState(false);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [selectedCampaign, setSelectedCampaign] = useState<Campaign | null>(null);
   const [loading, setLoading] = useState(true);
