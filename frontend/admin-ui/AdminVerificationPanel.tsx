@@ -526,8 +526,12 @@ export const AdminVerificationPanel: React.FC = () => {
                           body: JSON.stringify({ action: "approve", reason: note }),
                         });
                         if (res.ok) {
-                          setMessage(`Help Request #${hr.id} approved & student notified!`);
+                          const data = await res.json().catch(() => ({}));
+                          setMessage(data.notified ? `Help Request #${hr.id} approved & student notified!` : `Help Request #${hr.id} approved (Telegram not sent — check token/chat ID).`);
                           loadData();
+                        } else {
+                          const err = await res.text().catch(() => "");
+                          setMessage(`Failed to approve #${hr.id}: ${res.status} ${err}`);
                         }
                       }}
                       style={{ background: "#059669", color: "#fff", border: "none", padding: "6px 11px", borderRadius: "6px", fontSize: "0.8rem", fontWeight: 600, cursor: "pointer" }}
@@ -545,8 +549,12 @@ export const AdminVerificationPanel: React.FC = () => {
                           body: JSON.stringify({ action: "reject", reason }),
                         });
                         if (res.ok) {
-                          setMessage(`Help Request #${hr.id} rejected & student notified.`);
+                          const data = await res.json().catch(() => ({}));
+                          setMessage(data.notified ? `Help Request #${hr.id} rejected & student notified.` : `Help Request #${hr.id} rejected (Telegram not sent — check token/chat ID).`);
                           loadData();
+                        } else {
+                          const err = await res.text().catch(() => "");
+                          setMessage(`Failed to reject #${hr.id}: ${res.status} ${err}`);
                         }
                       }}
                       style={{ background: "#dc2626", color: "#fff", border: "none", padding: "6px 11px", borderRadius: "6px", fontSize: "0.8rem", fontWeight: 600, cursor: "pointer" }}
