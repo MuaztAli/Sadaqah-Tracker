@@ -2,10 +2,71 @@ import os
 import sqlite3
 from datetime import datetime, timezone
 
+DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
+USE_PG = DATABASE_URL.startswith("postgres://") or DATABASE_URL.startswith("postgresql://")
 DB_PATH = os.environ.get("DB_PATH", os.path.join(os.path.dirname(__file__), "sadaqah.db"))
+
+if USE_PG:
+    import psycopg2
+    import psycopg2.extras
+
+
+class _PGCursorWrapper:
+    def __init__(self, cur):
+        self._cur = cur
+
+    def fetchone(self):
+        return self._cur.fetchone()
+
+    def fetchall(self):
+        return self._cur.fetchall()
+
+    @property
+    def lastrowid(self):
+        try:
+            row = self._cur.fetchone()
+            if row:
+                return row["id"] if isinstance(row, dict) else row[0]
+        except Exception:
+            pass
+        return None
+
+
+class _PGConnWrapper:
+    def __init__(self, raw_conn):
+        self._conn = raw_conn
+
+    def _convert_sql(self, sql: str) -> str:
+        s = sql.strip()
+        if s.upper() == "BEGIN IMMEDIATE":
+            return "BEGIN"
+        # Replace SQLite ? placeholders with Postgres %s
+        return sql.replace("?", "%s")
+
+    def execute(self, sql: str, params=()):
+        cur = self._conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+        converted = self._convert_sql(sql)
+        cur.execute(converted, params if params else None)
+        return _PGCursorWrapper(cur)
+
+    def executescript(self, script: str):
+        cur = self._conn.cursor()
+        cur.execute(script)
+
+    def commit(self):
+        self._conn.commit()
+
+    def rollback(self):
+        self._conn.rollback()
+
+    def close(self):
+        self._conn.close()
 
 
 def get_conn():
+    if USE_PG:
+        raw = psycopg2.connect(DATABASE_URL)
+        return _PGConnWrapper(raw)
     conn = sqlite3.connect(DB_PATH, timeout=10.0)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON;")
@@ -15,77 +76,129 @@ def get_conn():
 def init_db():
     conn = get_conn()
     try:
-        conn.executescript(
-            """
-            CREATE TABLE IF NOT EXISTS campaigns (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                title TEXT NOT NULL,
-                category TEXT NOT NULL,
-                target_amount INTEGER NOT NULL CHECK(target_amount > 0),
-                verified_amount INTEGER NOT NULL DEFAULT 0,
-                status TEXT NOT NULL DEFAULT 'open'
-                    CHECK(status IN ('open', 'closed', 'delivered')),
-                proof_image_url TEXT,
-                description TEXT DEFAULT '',
-                account_info TEXT DEFAULT '',
-                photo_url TEXT DEFAULT '',
-                created_at TEXT NOT NULL
-            );
+        if USE_PG:
+            conn.executescript(
+                """
+                CREATE TABLE IF NOT EXISTS campaigns (
+                    id SERIAL PRIMARY KEY,
+                    title TEXT NOT NULL,
+                    category TEXT NOT NULL,
+                    target_amount INTEGER NOT NULL CHECK(target_amount > 0),
+                    verified_amount INTEGER NOT NULL DEFAULT 0,
+                    status TEXT NOT NULL DEFAULT 'open'
+                        CHECK(status IN ('open', 'closed', 'delivered')),
+                    proof_image_url TEXT,
+                    description TEXT DEFAULT '',
+                    account_info TEXT DEFAULT '',
+                    photo_url TEXT DEFAULT '',
+                    created_at TEXT NOT NULL
+                );
 
-            CREATE TABLE IF NOT EXISTS pledges (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                campaign_id INTEGER NOT NULL,
-                amount INTEGER NOT NULL CHECK(amount > 0),
-                reference_number TEXT NOT NULL UNIQUE,
-                receipt_url TEXT NOT NULL,
-                is_anonymous INTEGER NOT NULL DEFAULT 1,
-                status TEXT NOT NULL DEFAULT 'pending'
-                    CHECK(status IN ('pending', 'approved', 'rejected')),
-                rejection_reason TEXT DEFAULT '',
-                created_at TEXT NOT NULL,
-                FOREIGN KEY (campaign_id) REFERENCES campaigns(id)
-            );
+                CREATE TABLE IF NOT EXISTS pledges (
+                    id SERIAL PRIMARY KEY,
+                    campaign_id INTEGER NOT NULL REFERENCES campaigns(id),
+                    amount INTEGER NOT NULL CHECK(amount > 0),
+                    reference_number TEXT NOT NULL UNIQUE,
+                    receipt_url TEXT NOT NULL,
+                    is_anonymous INTEGER NOT NULL DEFAULT 1,
+                    status TEXT NOT NULL DEFAULT 'pending'
+                        CHECK(status IN ('pending', 'approved', 'rejected')),
+                    rejection_reason TEXT DEFAULT '',
+                    created_at TEXT NOT NULL
+                );
 
-            CREATE TABLE IF NOT EXISTS admins (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                name TEXT NOT NULL,
-                email TEXT NOT NULL UNIQUE,
-                password_hash TEXT NOT NULL,
-                role TEXT NOT NULL DEFAULT 'committee'
-            );
+                CREATE TABLE IF NOT EXISTS admins (
+                    id SERIAL PRIMARY KEY,
+                    name TEXT NOT NULL,
+                    email TEXT NOT NULL UNIQUE,
+                    password_hash TEXT NOT NULL,
+                    role TEXT NOT NULL DEFAULT 'committee'
+                );
 
-            CREATE TABLE IF NOT EXISTS help_requests (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                category TEXT NOT NULL,
-                description TEXT NOT NULL,
-                contact_info TEXT NOT NULL,
-                keep_private INTEGER NOT NULL DEFAULT 1,
-                status TEXT NOT NULL DEFAULT 'new'
-                    CHECK(status IN ('new', 'reviewed', 'closed')),
-                created_at TEXT NOT NULL
-            );
-            """
-        )
+                CREATE TABLE IF NOT EXISTS help_requests (
+                    id SERIAL PRIMARY KEY,
+                    category TEXT NOT NULL,
+                    description TEXT NOT NULL,
+                    contact_info TEXT NOT NULL,
+                    keep_private INTEGER NOT NULL DEFAULT 1,
+                    status TEXT NOT NULL DEFAULT 'new'
+                        CHECK(status IN ('new', 'reviewed', 'closed')),
+                    created_at TEXT NOT NULL
+                );
+                """
+            )
+            conn.commit()
+        else:
+            conn.executescript(
+                """
+                CREATE TABLE IF NOT EXISTS campaigns (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    title TEXT NOT NULL,
+                    category TEXT NOT NULL,
+                    target_amount INTEGER NOT NULL CHECK(target_amount > 0),
+                    verified_amount INTEGER NOT NULL DEFAULT 0,
+                    status TEXT NOT NULL DEFAULT 'open'
+                        CHECK(status IN ('open', 'closed', 'delivered')),
+                    proof_image_url TEXT,
+                    description TEXT DEFAULT '',
+                    account_info TEXT DEFAULT '',
+                    photo_url TEXT DEFAULT '',
+                    created_at TEXT NOT NULL
+                );
 
+                CREATE TABLE IF NOT EXISTS pledges (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    campaign_id INTEGER NOT NULL,
+                    amount INTEGER NOT NULL CHECK(amount > 0),
+                    reference_number TEXT NOT NULL UNIQUE,
+                    receipt_url TEXT NOT NULL,
+                    is_anonymous INTEGER NOT NULL DEFAULT 1,
+                    status TEXT NOT NULL DEFAULT 'pending'
+                        CHECK(status IN ('pending', 'approved', 'rejected')),
+                    rejection_reason TEXT DEFAULT '',
+                    created_at TEXT NOT NULL,
+                    FOREIGN KEY (campaign_id) REFERENCES campaigns(id)
+                );
 
-        # Safe migration for existing databases missing new campaign columns
-        for col_def in (
-            "description TEXT DEFAULT ''",
-            "account_info TEXT DEFAULT ''",
-            "photo_url TEXT DEFAULT ''",
-        ):
+                CREATE TABLE IF NOT EXISTS admins (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    name TEXT NOT NULL,
+                    email TEXT NOT NULL UNIQUE,
+                    password_hash TEXT NOT NULL,
+                    role TEXT NOT NULL DEFAULT 'committee'
+                );
+
+                CREATE TABLE IF NOT EXISTS help_requests (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    category TEXT NOT NULL,
+                    description TEXT NOT NULL,
+                    contact_info TEXT NOT NULL,
+                    keep_private INTEGER NOT NULL DEFAULT 1,
+                    status TEXT NOT NULL DEFAULT 'new'
+                        CHECK(status IN ('new', 'reviewed', 'closed')),
+                    created_at TEXT NOT NULL
+                );
+                """
+            )
+
+            for col_def in (
+                "description TEXT DEFAULT ''",
+                "account_info TEXT DEFAULT ''",
+                "photo_url TEXT DEFAULT ''",
+            ):
+                try:
+                    conn.execute(f"ALTER TABLE campaigns ADD COLUMN {col_def};")
+                except sqlite3.OperationalError:
+                    pass
+
             try:
-                conn.execute(f"ALTER TABLE campaigns ADD COLUMN {col_def};")
+                conn.execute("ALTER TABLE pledges ADD COLUMN rejection_reason TEXT DEFAULT '';")
             except sqlite3.OperationalError:
                 pass
 
-        try:
-            conn.execute("ALTER TABLE pledges ADD COLUMN rejection_reason TEXT DEFAULT '';")
-        except sqlite3.OperationalError:
-            pass
-
-        # Seed one demo campaign if empty (800 / 1000 ETB open for the 90-second demo)
-        existing = conn.execute("SELECT COUNT(*) FROM campaigns").fetchone()[0]
+        # Seed one demo campaign if empty
+        row = conn.execute("SELECT COUNT(*) AS cnt FROM campaigns").fetchone()
+        existing = row["cnt"] if USE_PG else row[0]
         if existing == 0:
             now = datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
             conn.execute(
