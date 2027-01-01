@@ -1,38 +1,47 @@
-# Sadaqah Tracker — System Architecture & Evolution (Phase 0 to Live)
+# Sadaqah Tracker — System Architecture
 
-## 1. Overview
-Sadaqah Tracker (Group 4, Jimma University) is a privacy-first, transparent campus charity platform composed of four connected services deployed on Render:
+## 1. Purpose & Design Goals
+Sadaqah Tracker (Group 4, Jimma University) is a privacy-first, transparent campus charity platform designed around two core principles:
+1. **Donor Transparency:** Donors can verify campaign progress and confirm their pledge status without exposing personal data.
+2. **Beneficiary Dignity:** Students requesting help interact privately with the verification committee rather than through public web forms.
 
-1. **Frontend (React + TypeScript + Vite)**
-   - **Donor Portal:** Active campaigns with live progress bars, anonymous pledge submission with receipt upload, Anonymous Pledge Status Checker, **EN / OM / AM** language switcher, and **Dark Mode**.
-   - **Admin Verification Dashboard:** Protected by Bearer token authentication; manages Private Help Requests, manual Pledge Verification, confirmation dialogs, and **Recent Activity History**.
+## 2. System Components
+The platform is composed of four connected services:
+
+1. **Frontend Web App (`frontend/`)**
+   - Built with React, TypeScript, and Vite.
+   - **Donor Portal (Public):** Active campaigns with progress bars, anonymous pledge submission with receipt upload, Anonymous Pledge Status Checker, multi-language support (**EN / OM / AM**), and **Dark Mode**.
+   - **Admin Verification Dashboard (Protected):** Bearer token–authenticated interface for reviewing private help requests, verifying uploaded receipts, recording decisions with confirmation dialogs, and viewing the **Recent Activity History** audit log.
 
 2. **Backend API (`backend/server.py`)**
    - Python HTTP server connected to **PostgreSQL** via `DATABASE_URL` (`psycopg2`).
-   - Auto-migrates schema on startup (`admin_history` with `SERIAL PRIMARY KEY`, `telegram_chat_id`, `decision_reason`, and `help_requests_status_check`).
-   - Uses `conn.commit()` / `conn.rollback()` inside schema-migration `try/except` blocks to avoid PostgreSQL `InFailedSqlTransaction`.
-   - Sends private Telegram notifications using `TELEGRAM_BOT_TOKEN` on **Approve / Reject**.
+   - Enforces admin Bearer token authentication on protected routes.
+   - Ensures schema integrity on startup (`admin_history` with `SERIAL PRIMARY KEY`, `telegram_chat_id`, `decision_reason`, and the `help_requests_status_check` constraint).
+   - Uses explicit `conn.commit()` / `conn.rollback()` inside schema-migration blocks so PostgreSQL transactions remain healthy.
+   - Sends private Telegram notifications via `TELEGRAM_BOT_TOKEN` whenever an admin records an **Approve** or **Reject** decision.
 
 3. **PostgreSQL Database**
-   - Managed Render PostgreSQL instance storing `campaigns`, `pledges` (with base64 receipt data URLs), `help_requests`, and `admin_history`.
+   - Managed PostgreSQL database storing:
+     - `campaigns` — Active charity campaigns and goal/raised amounts.
+     - `pledges` — Anonymous donor pledges, reference codes, statuses, and receipt proof images stored as base64 data URLs (preventing data loss on ephemeral cloud restarts).
+     - `help_requests` — Private help requests with `telegram_chat_id`, `status`, and `decision_reason`.
+     - `admin_history` — Immutable audit log recording admin actions, target IDs, timestamps, and reasons.
 
 4. **Telegram Bot Worker (`backend/telegram_bot.py`)**
-   - Polls Telegram for incoming private help requests.
-   - Auto-categorizes (`medical`, `tuition`, `food`, `emergency`).
-   - Saves request + `telegram_chat_id` to PostgreSQL via `POST /api/help-requests` (wrapped in `try/except` so it always replies).
-   - Forwards private summary to `OWNER_CHAT_ID`.
-   - Kept awake 24/7 via **UptimeRobot**.
+   - Polls Telegram for incoming private messages from students.
+   - Automatically categorizes each request (`medical`, `tuition`, `food`, `emergency`).
+   - Saves the request and `telegram_chat_id` to the backend via `POST /api/help-requests`.
+   - Forwards a private summary to `OWNER_CHAT_ID` and sends a polite confirmation reply to the student.
 
-## 2. Continuous Improvement Log (Phase 0 → Live)
-- **Phase 0:** Privacy-first design — separate public Donor Portal from private Telegram help requests and protected Admin Dashboard.
-- **Phase 1:** Core backend API & database schema with base64 receipt storage for ephemeral cloud hosting.
-- **Phase 2:** React frontend, EN/OM/AM i18n, Dark Mode, Anonymous Pledge Status Checker, and confirmation dialogs.
-- **Phase 3:** Private Telegram bot worker + owner forwarding + UptimeRobot keep-alive.
-- **Phase 4:** Audit history (`admin_history`), Approve/Reject workflow, and PostgreSQL migration.
-- **Phase 5 (Production Hardening, Jan 1–2, 2027):**
-  - Wrapped `save_help_request` in `try/except` (`eac2213`).
-  - Replaced SQLite `AUTOINCREMENT` with PostgreSQL `SERIAL PRIMARY KEY`.
-  - Added visible Approve/Reject UI status & error feedback.
-  - Updated `help_requests_status_check` to allow `approved` and `rejected` (`4f7d209`).
-  - Added `conn.commit()` / `conn.rollback()` to fix `InFailedSqlTransaction` (`35fd9de`).
-  - Added `TELEGRAM_BOT_TOKEN` on `sadaqah-tracker-api` and verified live auto-replies.
+## 3. Core Workflows
+### Pledge Verification Flow
+1. Donor submits an anonymous pledge with a transaction reference and receipt screenshot.
+2. Backend stores the pledge with status `pending` and saves the receipt as a base64 data URL.
+3. Committee admin manually reviews the receipt and reference number, then approves or rejects with a confirmation dialog.
+4. Only `verified` pledges count toward the public campaign progress bar.
+
+### Private Help Request Flow
+1. Student sends a private message to the committee Telegram bot.
+2. Bot persists the request and `telegram_chat_id` via `POST /api/help-requests`, notifies `OWNER_CHAT_ID`, and confirms receipt.
+3. Admin reviews the request on the dashboard and clicks **Approve** or **Reject** with a note/reason.
+4. Backend updates `help_requests`, appends an entry to `admin_history`, and sends a private Telegram message back to the student.

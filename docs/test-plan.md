@@ -1,14 +1,16 @@
-# Sadaqah Tracker — Test Plan & Verification Status
+# Sadaqah Tracker — Test Plan
 
-| # | Test Case | Status |
-| --- | --- | --- |
-| 1 | Browse campaigns & live progress bar on Donor Portal | Passed |
-| 2 | Switch languages (`EN / OM / AM`) and toggle Dark Mode | Passed |
-| 3 | Submit anonymous pledge with receipt image (base64 stored in DB) | Passed |
-| 4 | Anonymous Pledge Status Checker returns status only (no PII/receipts) | Passed |
-| 5 | Student messages Telegram bot → saved in PostgreSQL with `telegram_chat_id` | Passed |
-| 6 | Bot forwards private alert to committee owner's Telegram chat | Passed |
-| 7 | Admin Dashboard loads private help requests from PostgreSQL | Passed |
-| 8 | Admin clicks **Approve** → status updates, logged in `admin_history`, auto-sends ✅ Telegram message | Passed (verified live, Jan 2, 2027) |
-| 9 | Admin clicks **Reject** → status updates, logged in `admin_history`, auto-sends ❌ Telegram message | Passed (verified live, Jan 2, 2027) |
-| 10 | Confirmation dialogs guard *Mark Delivered*, *Approve*, *Reject*, and *Delete* | Passed |
+This test plan defines the acceptance criteria for verifying the Donor Portal, Private Telegram Bot, Backend API, PostgreSQL persistence, and Admin Verification Dashboard.
+
+| # | Area | Test Scenario | Expected Result |
+| --- | --- | --- | --- |
+| 1 | Donor Portal | Browse active campaigns | Progress bars reflect only verified pledges |
+| 2 | Accessibility | Switch language (`EN / OM / AM`) & toggle Dark Mode | UI labels and theme update cleanly |
+| 3 | Pledges | Submit anonymous pledge with receipt image | Saved as `pending`; receipt stored as base64 data URL |
+| 4 | Privacy | Check pledge status using reference code | Returns status only; no phone number or receipt exposed |
+| 5 | Telegram Bot | Student sends private help request | Saved in PostgreSQL with `telegram_chat_id`; bot confirms receipt |
+| 6 | Forwarding | Bot receives new help request | Private alert is forwarded to `OWNER_CHAT_ID` |
+| 7 | Admin Auth | Access `/api/admin/*` without valid Bearer token | Request is rejected |
+| 8 | Decisions | Admin clicks **Approve** on a help request | Status becomes `approved`, logged in `admin_history`, private ✅ Telegram message sent |
+| 9 | Decisions | Admin clicks **Reject** on a help request | Status becomes `rejected`, logged in `admin_history`, private ❌ Telegram message sent |
+| 10 | Safety | Click *Mark Delivered*, *Approve*, *Reject*, or *Delete* | Confirmation dialog appears before executing |
