@@ -256,7 +256,14 @@ export const AdminVerificationPanel: React.FC = () => {
   const deliveredCount = campaigns.filter((c) => c.status === "delivered").length;
 
   return (
-    <div style={{ display: "grid", gap: "20px" }}>
+    <div style={{ display: "grid", gap: "18px" }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", alignItems: "center", fontSize: "0.85rem", fontWeight: 600 }}>
+        <span style={{ background: "#f0fdfa", color: "#0f766e", border: "1px solid #99f6e4", padding: "5px 12px", borderRadius: "999px" }}>{campaigns.length} Campaigns</span>
+        <span style={{ background: "#eff6ff", color: "#1d4ed8", border: "1px solid #bfdbfe", padding: "5px 12px", borderRadius: "999px" }}>{helpRequests.length} Help Requests</span>
+        <span style={{ background: "#fef3c7", color: "#92400e", border: "1px solid #fde68a", padding: "5px 12px", borderRadius: "999px" }}>{pledges.length} Pending Pledges</span>
+        <span style={{ background: "#ecfdf5", color: "#065f46", border: "1px solid #a7f3d0", padding: "5px 12px", borderRadius: "999px" }}>{deliveredCount} Delivered</span>
+        <span style={{ background: "#f8fafc", color: "#0f172a", border: "1px solid #cbd5e1", padding: "5px 12px", borderRadius: "999px" }}>{totalVerified.toLocaleString()} ETB Verified</span>
+      </div>
       <div style={{ background: "#0f766e", color: "#fff", borderRadius: "14px", padding: "18px 22px", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px" }}>
         <div>
           <h2 style={{ margin: 0 }}>Admin Verification Dashboard</h2>
