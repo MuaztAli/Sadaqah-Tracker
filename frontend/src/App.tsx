@@ -212,7 +212,7 @@ export default function App() {
     setHelpSubmitting(true);
     setHelpStatus(null);
     try {
-      const apiBase = (import.meta as any).env?.VITE_API_BASE_URL || "https://sadaqah-tracker-api.onrender.com";
+      const apiBase = ((import.meta as any).env?.VITE_API_URL || (import.meta as any).env?.VITE_API_BASE_URL || "https://sadaqah-tracker-api.onrender.com").replace(/\/api\/?$/, "");
       const res = await fetch(`${apiBase}/api/help-requests`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
