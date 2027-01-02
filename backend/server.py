@@ -473,13 +473,15 @@ class SadaqahHandler(BaseHTTPRequestHandler):
                 _ensure_history_and_tg(conn)
                 cur = conn.execute(
                     "INSERT INTO help_requests (category, description, contact_info, keep_private, status, created_at, telegram_chat_id) "
-                    "VALUES (?, ?, ?, ?, 'new', ?, ?)",
+                    "VALUES (?, ?, ?, ?, 'new', ?, ?) RETURNING id",
                     (category, description, contact_info, keep_private, now, telegram_chat_id),
                 )
+                row = cur.fetchone()
+                new_id = row[0] if row else cur.lastrowid
                 conn.commit()
                 return self._send_json(201, {
                     "help_request": {
-                        "id": cur.lastrowid,
+                        "id": new_id,
                         "category": category,
                         "status": "new",
                         "created_at": now,
