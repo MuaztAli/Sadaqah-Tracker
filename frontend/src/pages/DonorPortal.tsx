@@ -19,6 +19,20 @@ interface PledgeStatusResult {
 }
 
 export const DonorPortal: React.FC<DonorPortalProps> = () => {
+  const donorLang = (typeof language === "string" ? language : "en").toLowerCase();
+  const tDonor = {
+    portalTitle: donorLang === "om" ? "Sadaqah Tracker — Kutaa Arjoomaa" : donorLang === "am" ? "Sadaqah Tracker — የለጋሾች መግቢያ" : "{tDonor.portalTitle}",
+    portalSubtitle: donorLang === "om" ? "Sababa barbaachisummaa isaa ilaaluuf, ragaa haguugame arguuf, odeeffannoo baankii argachuu fi waadaa galchuuf mata duree duulaa kamiyyuu tuqaa." : donorLang === "am" ? "ለምን እንደሚያስፈልግ ለማየት፣ ግላዊነቱ የተጠበቀ ማስረጃ ለመመልከት፣ የባንክ መረጃ ለማግኘት እና ቃል ለመግባት የዘመቻውን ርዕስ ይጫኑ።" : "{tDonor.portalSubtitle}",
+    totalVerified: donorLang === "om" ? "WALIIGALA MIRKANAA'E" : donorLang === "am" ? "ጠቅላላ የተረጋገጠ" : "TOTAL VERIFIED",
+    openCampaigns: donorLang === "om" ? "DUULA BANAADHA" : donorLang === "am" ? "ክፍት ዘመቻዎች" : "OPEN CAMPAIGNS",
+    deliveredProof: donorLang === "om" ? "RAGAA GAHUMSAA" : donorLang === "am" ? "የተሰራጨ ማስረጃ" : "DELIVERED PROOF",
+    backToCampaigns: donorLang === "om" ? "← Gara Duulaatti Deebi'i" : donorLang === "am" ? "← ወደ ዘመቻዎች ተመለስ" : "{tDonor.backToCampaigns}",
+    checkTitle: donorLang === "om" ? "Haala Waadaa Keetii Mirkaneessi (Dhokataa)" : donorLang === "am" ? "የመዋጮዎን ሁኔታ ያረጋግጡ (ስም-አልባ)" : "{tDonor.checkTitle}",
+    checkDesc: donorLang === "om" ? "Waadaan kee eegaa jiraachuu, mirkanaa'uu ykn kufuu isaa ilaaluuf lakkoofsa referensii (fkn, FT2612281234) galchi." : donorLang === "am" ? "መዋጮዎ በመጠባበቅ ላይ መሆኑን፣ መረጋገጡን ወይም ውድቅ መደረጉን ለማየት የማጣቀሻ ቁጥርዎን (ለምሳሌ FT2612281234) ያስገቡ።" : "{tDonor.checkDesc}",
+    checkPlaceholder: donorLang === "om" ? "Referensii galchi (fkn, FT2612281234)" : donorLang === "am" ? "ማጣቀሻ ያስገቡ (ለምሳሌ FT2612281234)" : {tDonor.checkPlaceholder},
+    checkBtn: donorLang === "om" ? "Haala Ilaali" : donorLang === "am" ? "ሁኔታውን አረጋግጥ" : "Check Status",
+  };
+
   const [copiedAccount, setCopiedAccount] = useState(false);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [selectedCampaign, setSelectedCampaign] = useState<Campaign | null>(null);
@@ -98,9 +112,9 @@ export const DonorPortal: React.FC<DonorPortalProps> = () => {
           padding: "20px 24px",
         }}
       >
-        <h2 style={{ margin: "0 0 4px 0", fontSize: "1.4rem" }}>Sadaqah Tracker — Donor Portal</h2>
+        <h2 style={{ margin: "0 0 4px 0", fontSize: "1.4rem" }}>{tDonor.portalTitle}</h2>
         <p style={{ margin: 0, fontSize: "0.9rem", opacity: 0.9 }}>
-          Click any campaign title to see why it is needed, view privacy-blurred proof, get account details, and submit your pledge.
+          {tDonor.portalSubtitle}
         </p>
       </div>
 
@@ -182,7 +196,7 @@ export const DonorPortal: React.FC<DonorPortalProps> = () => {
               cursor: "pointer",
             }}
           >
-            ← Back to Campaigns
+            {tDonor.backToCampaigns}
           </button>
 
           <div
@@ -364,7 +378,7 @@ export const DonorPortal: React.FC<DonorPortalProps> = () => {
                 padding: "20px",
               }}
             >
-              <PledgeForm campaign={selectedCampaign as any} onSuccess={loadCampaigns} />
+              <PledgeForm language={language} campaign={selectedCampaign as any} onSuccess={loadCampaigns} />
             </div>
           ) : (
             {(() => {
@@ -478,17 +492,17 @@ export const DonorPortal: React.FC<DonorPortalProps> = () => {
         }}
       >
         <h3 style={{ margin: "0 0 6px 0", fontSize: "1rem", color: "#0F172A" }}>
-          Check Your Pledge Status (Anonymous)
+          {tDonor.checkTitle}
         </h3>
         <p style={{ margin: "0 0 12px 0", fontSize: "0.85rem", color: "#64748b" }}>
-          Enter your transaction reference number (e.g., FT2612281234) to see if your pledge is pending, verified, or rejected.
+          {tDonor.checkDesc}
         </p>
         <form onSubmit={handleCheckStatus} style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
           <input
             type="text"
             value={statusRef}
             onChange={(e) => setStatusRef(e.target.value)}
-            placeholder="Enter reference (e.g., FT2612281234)"
+            placeholder={tDonor.checkPlaceholder}
             style={{
               flex: 1,
               minWidth: "220px",

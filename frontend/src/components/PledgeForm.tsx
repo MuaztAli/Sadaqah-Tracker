@@ -8,6 +8,15 @@ interface PledgeFormProps {
 }
 
 export function PledgeForm({ campaign, onSuccess }: PledgeFormProps) {
+  const pledgeLang = (typeof language === "string" ? language : "en").toLowerCase();
+  const tPledge = {
+    amount: pledgeLang === "om" ? "Hanga (ETB)" : pledgeLang === "am" ? "መጠን (ብር)" : "Amount (ETB)",
+    reference: pledgeLang === "om" ? "Lakkoofsa Referensii" : pledgeLang === "am" ? "የግብይት ማጣቀሻ ቁጥር" : "Transaction Reference",
+    receipt: pledgeLang === "om" ? "Nagahee (Receipt) Ol-kaa'i" : pledgeLang === "am" ? "ደረሰኝ ይጫኑ" : "Receipt Upload",
+    anonymous: pledgeLang === "om" ? "Arjooma koo dhokataa godhi" : pledgeLang === "am" ? "ልገሳዬ ስም-አልባ ይሁን" : "{tPledge.anonymous}",
+    submit: pledgeLang === "om" ? "Waadaa Ergi" : pledgeLang === "am" ? "ቃል ኪዳኑን ላክ" : "Submit Pledge",
+  };
+
   const [amount, setAmount] = useState("");
   const [referenceNumber, setReferenceNumber] = useState("");
   const [isAnonymous, setIsAnonymous] = useState(true);
@@ -224,7 +233,7 @@ export function PledgeForm({ campaign, onSuccess }: PledgeFormProps) {
           disabled={!isOpen || submitting}
           style={{ width: "16px", height: "16px", accentColor: "#0F172A" }}
         />
-        Keep my donation anonymous
+        {tPledge.anonymous}
       </label>
 
       {error && (
