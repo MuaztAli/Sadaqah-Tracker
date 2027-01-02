@@ -70,7 +70,7 @@ def save_help_request(category, description, contact_info, telegram_chat_id=None
         headers={"Content-Type": "application/json"},
     )
     with urllib.request.urlopen(req, timeout=20) as resp:
-        return resp.status
+        return json.loads(resp.read().decode("utf-8"))
 
 def main():
     threading.Thread(target=start_health_server, daemon=True).start()
