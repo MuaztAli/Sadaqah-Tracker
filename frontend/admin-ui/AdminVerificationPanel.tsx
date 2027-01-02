@@ -266,11 +266,11 @@ export const AdminVerificationPanel: React.FC = () => {
   return (
     <div style={{ display: "grid", gap: "18px" }}>
       <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", alignItems: "center", fontSize: "0.85rem", fontWeight: 600 }}>
-        <span style={{ background: "#f0fdfa", color: "#0f766e", border: "1px solid #99f6e4", padding: "5px 12px", borderRadius: "999px" }}>{campaigns.length} Campaigns</span>
-        <span style={{ background: "#eff6ff", color: "#1d4ed8", border: "1px solid #bfdbfe", padding: "5px 12px", borderRadius: "999px" }}>{helpRequests.length} Help Requests</span>
-        <span style={{ background: "#fef3c7", color: "#92400e", border: "1px solid #fde68a", padding: "5px 12px", borderRadius: "999px" }}>{pending.length} Pending Pledges</span>
-        <span style={{ background: "#ecfdf5", color: "#065f46", border: "1px solid #a7f3d0", padding: "5px 12px", borderRadius: "999px" }}>{deliveredCount} Delivered</span>
-        <span style={{ background: "#f8fafc", color: "#0f172a", border: "1px solid #cbd5e1", padding: "5px 12px", borderRadius: "999px" }}>{totalVerified.toLocaleString()} ETB Verified</span>
+        <button type="button" onClick={() => document.getElementById("admin-campaigns")?.scrollIntoView({ behavior: "smooth", block: "start" })} style={{ background: "#f0fdfa", color: "#0f766e", border: "1px solid #99f6e4", padding: "5px 12px", borderRadius: "999px", cursor: "pointer", font: "inherit" }}>{campaigns.length} Campaigns</button>
+        <button type="button" onClick={() => document.getElementById("admin-help-requests")?.scrollIntoView({ behavior: "smooth", block: "start" })} style={{ background: "#eff6ff", color: "#1d4ed8", border: "1px solid #bfdbfe", padding: "5px 12px", borderRadius: "999px", cursor: "pointer", font: "inherit" }}>{helpRequests.length} Help Requests</button>
+        <button type="button" onClick={() => document.getElementById("admin-pending-pledges")?.scrollIntoView({ behavior: "smooth", block: "start" })} style={{ background: "#fef3c7", color: "#92400e", border: "1px solid #fde68a", padding: "5px 12px", borderRadius: "999px", cursor: "pointer", font: "inherit" }}>{pending.length} Pending Pledges</button>
+        <button type="button" onClick={() => document.getElementById("admin-campaigns")?.scrollIntoView({ behavior: "smooth", block: "start" })} style={{ background: "#ecfdf5", color: "#065f46", border: "1px solid #a7f3d0", padding: "5px 12px", borderRadius: "999px", cursor: "pointer", font: "inherit" }}>{deliveredCount} Delivered</button>
+        <button type="button" onClick={() => document.getElementById("admin-history")?.scrollIntoView({ behavior: "smooth", block: "start" })} style={{ background: "#f8fafc", color: "#0f172a", border: "1px solid #cbd5e1", padding: "5px 12px", borderRadius: "999px", cursor: "pointer", font: "inherit" }}>{totalVerified.toLocaleString()} ETB Verified</button>
       </div>
       <div style={{ background: "#0f766e", color: "#fff", borderRadius: "14px", padding: "18px 22px", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px" }}>
         <div>
@@ -354,7 +354,7 @@ export const AdminVerificationPanel: React.FC = () => {
 
       {/* CAMPAIGNS LIST WITH EDIT & DELIVER */}
       <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: "12px", padding: "18px", display: "grid", gap: "12px" }}>
-        <h3 style={{ margin: 0 }}>Campaign Controls (Edit & Mark Delivered)</h3>
+        <h3 id="admin-campaigns" style={{ margin: 0, scrollMarginTop: "80px" }}>Campaign Controls (Edit & Mark Delivered)</h3>
         {campaigns.map((c) => (
           <div key={c.id} style={{ border: "1px solid #e2e8f0", borderRadius: "10px", padding: "14px", display: "grid", gap: "8px" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px" }}>
@@ -440,7 +440,7 @@ export const AdminVerificationPanel: React.FC = () => {
       {/* PENDING PLEDGES */}
       <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: "12px", padding: "18px", display: "grid", gap: "12px" }}>
         <div style={{ marginBottom: "18px", paddingBottom: "14px", borderBottom: "1px solid #e2e8f0" }}>
-          <h3 style={{ margin: "0 0 10px", color: "#0f172a" }}>
+          <h3 id="admin-help-requests" style={{ margin: "0 0 10px", color: "#0f172a", scrollMarginTop: "80px" }}>
             Private Help Requests ({helpRequests.length})
           </h3>
           {helpRequests.length === 0 ? (
@@ -592,7 +592,7 @@ export const AdminVerificationPanel: React.FC = () => {
           )}
         </div>
 
-        <h3 style={{ margin: 0 }}>Pending Pledges (Oldest First)</h3>
+        <h3 id="admin-pending-pledges" style={{ margin: 0, scrollMarginTop: "80px" }}>Pending Pledges (Oldest First)</h3>
         {pending.length === 0 ? (
           <div style={{ color: "#64748b" }}>All caught up! No pending pledges remaining to review.</div>
         ) : (
@@ -632,7 +632,7 @@ export const AdminVerificationPanel: React.FC = () => {
       </div>
 
       <div style={{ background: "#fff", borderRadius: "12px", border: "1px solid #e2e8f0", padding: "18px" }}>
-        <h3 style={{ marginTop: 0, marginBottom: "12px", color: "#0f172a" }}>Recent Activity History ({history.length})</h3>
+        <h3 id="admin-history" style={{ marginTop: 0, marginBottom: "12px", color: "#0f172a", scrollMarginTop: "80px" }}>Recent Activity History ({history.length})</h3>
         {history.length === 0 ? (
           <p style={{ margin: 0, color: "#64748b", fontSize: "0.9rem" }}>No history recorded yet. Approved/rejected requests and pledges will appear here.</p>
         ) : (
