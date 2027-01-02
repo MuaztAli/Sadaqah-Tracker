@@ -819,7 +819,7 @@ export default function App() {
         )}
 
                 {view === "donor" && <DonorPortal language={language} />}
-        {view === "admin" && <AdminVerificationPanel />}
+        {view === "admin" && <AdminVerificationPanel language={language} />}
       </main>
 
       {/* Clean Footer */}

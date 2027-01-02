@@ -35,7 +35,19 @@ interface HelpRequest {
   created_at: string;
 }
 
-export const AdminVerificationPanel: React.FC = () => {
+export const AdminVerificationPanel: React.FC<{ language?: string }> = ({ language = "en" }) => {
+  const adminLang = (typeof language === "string" ? language : "en").toLowerCase();
+  const tAdmin = {
+    title: adminLang === "om" ? "Daashboordii Mirkaneessa Bulchiinsaa" : adminLang === "am" ? "የአስተዳዳሪ ማረጋገጫ ዳሽቦርድ" : "{tAdmin.title}",
+    subtitle: adminLang === "om" ? "Duula haaraa maxxansaa, odeeffannoo gulaalaa, waadaa mirkaneessaa, fi gahumsa galmeessaa." : adminLang === "am" ? "አዲስ ዘመቻ ይለጥፉ፣ ዝርዝሮችን ያስተካክሉ፣ ቃል ኪዳኖችን ያረጋግጡ፣ እና መድረሱን ይመዝግቡ።" : "{tAdmin.subtitle}",
+    refresh: adminLang === "om" ? "Haaromsuu" : adminLang === "am" ? "አድስ" : "Refresh Queue",
+    logout: adminLang === "om" ? "Bahi" : adminLang === "am" ? "ውጣ" : "Log Out",
+    totalVerified: adminLang === "om" ? "Waliigala Mirkanaa'e" : adminLang === "am" ? "ጠቅላላ የተረጋገጠ" : "Total Verified",
+    pending: adminLang === "om" ? "Eegaa Jira" : adminLang === "am" ? "በመጠባበቅ ላይ" : "Pending",
+    delivered: adminLang === "om" ? "Gahumsa Argatan" : adminLang === "am" ? "የተሰራጩ" : "Delivered",
+    postCampaign: adminLang === "om" ? "Duula Haaraa Maxxansi" : adminLang === "am" ? "አዲስ ዘመቻ ልጠፍ" : "Post New Campaign",
+  };
+
   const [token, setToken] = useState<string>(() => localStorage.getItem("admin_token") || "");
   const [email, setEmail] = useState("admin@sadaqah.ju");
   const [password, setPassword] = useState("");
@@ -274,12 +286,12 @@ export const AdminVerificationPanel: React.FC = () => {
       </div>
       <div style={{ background: "#0f766e", color: "#fff", borderRadius: "14px", padding: "18px 22px", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px" }}>
         <div>
-          <h2 style={{ margin: 0 }}>Admin Verification Dashboard</h2>
-          <div style={{ fontSize: "0.88rem", opacity: 0.9 }}>Post campaigns, edit details, verify pledges, and mark deliveries.</div>
+          <h2 style={{ margin: 0 }}>{tAdmin.title}</h2>
+          <div style={{ fontSize: "0.88rem", opacity: 0.9 }}>{tAdmin.subtitle}</div>
         </div>
         <div style={{ display: "flex", gap: "8px" }}>
-          <button onClick={() => loadData()} style={{ background: "#fff", color: "#0f766e", border: "none", padding: "7px 12px", borderRadius: "8px", fontWeight: 600, cursor: "pointer" }}>Refresh Queue</button>
-          <button onClick={handleLogout} style={{ background: "rgba(255,255,255,0.2)", color: "#fff", border: "1px solid rgba(255,255,255,0.4)", padding: "7px 12px", borderRadius: "8px", fontWeight: 600, cursor: "pointer" }}>Log Out</button>
+          <button onClick={() => loadData()} style={{ background: "#fff", color: "#0f766e", border: "none", padding: "7px 12px", borderRadius: "8px", fontWeight: 600, cursor: "pointer" }}>{tAdmin.refresh}</button>
+          <button onClick={handleLogout} style={{ background: "rgba(255,255,255,0.2)", color: "#fff", border: "1px solid rgba(255,255,255,0.4)", padding: "7px 12px", borderRadius: "8px", fontWeight: 600, cursor: "pointer" }}>{tAdmin.logout}</button>
         </div>
       </div>
 
@@ -291,7 +303,7 @@ export const AdminVerificationPanel: React.FC = () => {
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "12px" }}>
         <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: "10px", padding: "14px" }}>
-          <div style={{ fontSize: "0.75rem", color: "#64748b", fontWeight: 700 }}>Total Verified</div>
+          <div style={{ fontSize: "0.75rem", color: "#64748b", fontWeight: 700 }}>{tAdmin.totalVerified}</div>
           <div style={{ fontSize: "1.2rem", fontWeight: 700, color: "#0f766e" }}>{totalVerified.toLocaleString()} ETB</div>
         </div>
         <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: "10px", padding: "14px" }}>
@@ -306,7 +318,7 @@ export const AdminVerificationPanel: React.FC = () => {
 
       {/* POST NEW CAMPAIGN */}
       <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: "12px", padding: "18px" }}>
-        <h3 style={{ marginTop: 0, color: "#0f766e" }}>Post New Campaign</h3>
+        <h3 style={{ marginTop: 0, color: "#0f766e" }}>{tAdmin.postCampaign}</h3>
         <form onSubmit={handleCreateCampaign} style={{ display: "grid", gap: "10px" }}>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 200px), 1fr))", gap: "10px" }}>
             <input value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder="Campaign title" style={{ width: "100%", minWidth: 0, boxSizing: "border-box", padding: "8px 10px", borderRadius: "8px", border: "1px solid #cbd5e1" }} />
