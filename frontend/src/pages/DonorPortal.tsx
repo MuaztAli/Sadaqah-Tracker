@@ -29,7 +29,7 @@ export const DonorPortal: React.FC<DonorPortalProps> = ({ language = "EN" }) => 
     backToCampaigns: donorLang === "om" ? "← Gara Duulaatti Deebi'i" : donorLang === "am" ? "← ወደ ዘመቻዎች ተመለስ" : "← Back to Campaigns",
     checkTitle: donorLang === "om" ? "Haala Waadaa Keetii Mirkaneessi (Dhokataa)" : donorLang === "am" ? "የመዋጮዎን ሁኔታ ያረጋግጡ (ስም-አልባ)" : "Check Your Pledge Status (Anonymous)",
     checkDesc: donorLang === "om" ? "Waadaan kee eegaa jiraachuu, mirkanaa'uu ykn kufuu isaa ilaaluuf lakkoofsa referensii (fkn, FT2612281234) galchi." : donorLang === "am" ? "መዋጮዎ በመጠባበቅ ላይ መሆኑን፣ መረጋገጡን ወይም ውድቅ መደረጉን ለማየት የማጣቀሻ ቁጥርዎን (ለምሳሌ FT2612281234) ያስገቡ።" : "Enter your transaction reference number (e.g., FT2612281234) to see if your pledge is pending, verified, or rejected.",
-    checkPlaceholder: donorLang === "om" ? "Referensii galchi (fkn, FT2612281234)" : donorLang === "am" ? "ማጣቀሻ ያስገቡ (ለምሳሌ FT2612281234)" : {tDonor.checkPlaceholder},
+    checkPlaceholder: donorLang === "om" ? "Referensii galchi (fkn, FT2612281234)" : donorLang === "am" ? "ማጣቀሻ ያስገቡ (ለምሳሌ FT2612281234)" : "Enter reference (e.g., FT2612281234)",
     checkBtn: donorLang === "om" ? "Haala Ilaali" : donorLang === "am" ? "ሁኔታውን አረጋግጥ" : "Check Status",
   };
 
@@ -381,7 +381,7 @@ export const DonorPortal: React.FC<DonorPortalProps> = ({ language = "EN" }) => 
               <PledgeForm language={language} campaign={selectedCampaign as any} onSuccess={loadCampaigns} />
             </div>
           ) : (
-            {(() => {
+            (() => {
               const lang = (typeof language === "string" ? language : "en").toLowerCase();
               const closedText =
                 lang === "om"
@@ -461,7 +461,7 @@ export const DonorPortal: React.FC<DonorPortalProps> = ({ language = "EN" }) => 
                   </a>
                 </div>
               );
-            })()}
+            })()
           )}
         </div>
       ) : (
