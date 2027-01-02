@@ -38,8 +38,8 @@ interface HelpRequest {
 export const AdminVerificationPanel: React.FC<{ language?: string }> = ({ language = "en" }) => {
   const adminLang = (typeof language === "string" ? language : "en").toLowerCase();
   const tAdmin = {
-    title: adminLang === "om" ? "Daashboordii Mirkaneessa Bulchiinsaa" : adminLang === "am" ? "የአስተዳዳሪ ማረጋገጫ ዳሽቦርድ" : "{tAdmin.title}",
-    subtitle: adminLang === "om" ? "Duula haaraa maxxansaa, odeeffannoo gulaalaa, waadaa mirkaneessaa, fi gahumsa galmeessaa." : adminLang === "am" ? "አዲስ ዘመቻ ይለጥፉ፣ ዝርዝሮችን ያስተካክሉ፣ ቃል ኪዳኖችን ያረጋግጡ፣ እና መድረሱን ይመዝግቡ።" : "{tAdmin.subtitle}",
+    title: adminLang === "om" ? "Daashboordii Mirkaneessa Bulchiinsaa" : adminLang === "am" ? "የአስተዳዳሪ ማረጋገጫ ዳሽቦርድ" : "Admin Verification Dashboard",
+    subtitle: adminLang === "om" ? "Duula haaraa maxxansaa, odeeffannoo gulaalaa, waadaa mirkaneessaa, fi gahumsa galmeessaa." : adminLang === "am" ? "አዲስ ዘመቻ ይለጥፉ፣ ዝርዝሮችን ያስተካክሉ፣ ቃል ኪዳኖችን ያረጋግጡ፣ እና መድረሱን ይመዝግቡ።" : "Post new campaigns, edit details, verify pledges, and mark deliveries.",
     refresh: adminLang === "om" ? "Haaromsuu" : adminLang === "am" ? "አድስ" : "Refresh Queue",
     logout: adminLang === "om" ? "Bahi" : adminLang === "am" ? "ውጣ" : "Log Out",
     totalVerified: adminLang === "om" ? "Waliigala Mirkanaa'e" : adminLang === "am" ? "ጠቅላላ የተረጋገጠ" : "Total Verified",
