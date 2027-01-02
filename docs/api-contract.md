@@ -1,6 +1,6 @@
 # Sadaqah Tracker — API Contract
 
-Base URL: `https://sadaqah-tracker-api.onrender.com`
+Base URL: [https://sadaqah-tracker-api.onrender.com](https://sadaqah-tracker-api.onrender.com)
 
 All JSON endpoints use `Content-Type: application/json`. Protected endpoints require `Authorization: Bearer <token>`.
 

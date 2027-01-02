@@ -11,8 +11,8 @@ Sadaqah Tracker solves two core problems in campus charity drives:
 
 | Service | URL |
 | --- | --- |
-| **Frontend (Donor & Admin Portal)** | `https://sadaqah-tracker.onrender.com` |
-| **Backend API** | `https://sadaqah-tracker-api.onrender.com` |
+| **Frontend (Donor & Admin Portal)** | [https://sadaqah-tracker.onrender.com](https://sadaqah-tracker.onrender.com) |
+| **Backend API** | [https://sadaqah-tracker-api.onrender.com](https://sadaqah-tracker-api.onrender.com) |
 | **Database** | PostgreSQL (Render Managed Database) |
 | **Private Help Request Bot** | Telegram Bot (`backend/telegram_bot.py`) |
 
