@@ -367,63 +367,87 @@ export const DonorPortal: React.FC<DonorPortalProps> = () => {
               <PledgeForm campaign={selectedCampaign as any} onSuccess={loadCampaigns} />
             </div>
           ) : (
-            <div
-              style={{
-                backgroundColor: "#f0fdf4",
-                border: "1px solid #bbf7d0",
-                color: "#14532d",
-                padding: "18px 20px",
-                borderRadius: "12px",
-                lineHeight: 1.6,
-              }}
-            >
-              <div style={{ fontWeight: 700, fontSize: "1.02rem", marginBottom: "8px", color: "#15803d" }}>
-                Alhamdulillah! Goal Reached (Auto-Closed)
-              </div>
-              <p style={{ margin: "0 0 10px 0", fontSize: "0.95rem" }}>
-                This campaign has reached its goal and is no longer accepting pledges to keep accounting accurate.
-              </p>
-              <div
-                style={{
-                  backgroundColor: "#ffffff",
-                  border: "1px solid #dcfce7",
-                  borderRadius: "10px",
-                  padding: "12px 14px",
-                  margin: "12px 0",
-                  textAlign: "center",
-                }}
-              >
-                <div style={{ fontSize: "1.08rem", fontWeight: 700, color: "#14532d", marginBottom: "6px", direction: "rtl" }}>
-                  «ظِلُّ الْمُؤْمِنِ يَوْمَ الْقِيَامَةِ صَدَقَتُهُ»
+            {(() => {
+              const lang = (typeof language === "string" ? language : "en").toLowerCase();
+              const closedText =
+                lang === "om"
+                  ? {
+                      title: "Alhamdulillah! Galmi Guutameera (Ofumaan Cufame)",
+                      body: "Duulli kun galma isaa waan ga'eef, herrega qulqulluu eeguuf waadaa haaraa fudhachuu dhaabeera.",
+                      hadith: "“Gaaddisni mu'uminaa Guyyaa Qiyaamaa sadaqaa isaati.” — (Tirmizii)",
+                      cta: "Mindaa argachuu fi Masjiida & barattoota gara fuulduraa gargaaruu barbaadduu?",
+                      btn: "Gara General Fund Arjoomaa →",
+                    }
+                  : lang === "am"
+                  ? {
+                      title: "አልሐምዱሊላህ! ግቡ ተሳክቷል (በራሱ ተዘግቷል)",
+                      body: "ይህ ዘመቻ ግቡን ስላሳካ የሒሳብ ጥራትን ለመጠበቅ አዲስ ቃል መግባት (መዋጮ) አቁሟል።",
+                      hadith: "“በትንሣኤ ቀን የአማኝ ጥላው ምጽዋቱ (ሰደቃው) ነው።” — (ቲርሚዚ)",
+                      cta: "ምንዳ ለማግኘት እና መስጂዱንና የወደፊት ተማሪዎችን ለመደገፍ ይፈልጋሉ?",
+                      btn: "ወደ General Fund ይለግሱ →",
+                    }
+                  : {
+                      title: "Alhamdulillah! Goal Reached (Auto-Closed)",
+                      body: "This campaign has reached its goal and is no longer accepting pledges to keep accounting accurate.",
+                      hadith: "“The believer’s shade on the Day of Resurrection will be their charity.” — (Tirmidhi)",
+                      cta: "Still want to earn the reward and support the Masjid & future students?",
+                      btn: "Donate to General Fund →",
+                    };
+
+              return (
+                <div
+                  style={{
+                    backgroundColor: "#f0fdf4",
+                    border: "1px solid #bbf7d0",
+                    color: "#14532d",
+                    padding: "18px 20px",
+                    borderRadius: "12px",
+                    lineHeight: 1.6,
+                  }}
+                >
+                  <div style={{ fontWeight: 700, fontSize: "1.02rem", marginBottom: "8px", color: "#15803d" }}>
+                    {closedText.title}
+                  </div>
+                  <p style={{ margin: "0 0 10px 0", fontSize: "0.95rem" }}>
+                    {closedText.body}
+                  </p>
+                  <div
+                    style={{
+                      backgroundColor: "#ffffff",
+                      border: "1px solid #dcfce7",
+                      borderRadius: "10px",
+                      padding: "12px 14px",
+                      margin: "12px 0",
+                      textAlign: "center",
+                    }}
+                  >
+                    <div style={{ fontSize: "1.08rem", fontWeight: 700, color: "#14532d", marginBottom: "6px", direction: "rtl" }}>
+                      «ظِلُّ الْمُؤْمِنِ يَوْمَ الْقِيَامَةِ صَدَقَتُهُ»
+                    </div>
+                    <div style={{ fontSize: "0.9rem", color: "#166534", fontStyle: "italic" }}>
+                      {closedText.hadith}
+                    </div>
+                  </div>
+                  <p style={{ margin: "0 0 12px 0", fontSize: "0.92rem", color: "#166534" }}>
+                    {closedText.cta}
+                  </p>
+                  <a
+                    href="/?campaign=6"
+                    style={{
+                      display: "inline-block",
+                      backgroundColor: "#15803d",
+                      color: "#ffffff",
+                      padding: "10px 18px",
+                      borderRadius: "8px",
+                      fontWeight: 600,
+                      textDecoration: "none",
+                    }}
+                  >
+                    {closedText.btn}
+                  </a>
                 </div>
-                <div style={{ fontSize: "0.88rem", color: "#166534", fontStyle: "italic", marginBottom: "4px" }}>
-                  “The believer’s shade on the Day of Resurrection will be their charity.” — (Tirmidhi)
-                </div>
-                <div style={{ fontSize: "0.85rem", color: "#166534", marginBottom: "2px" }}>
-                  “Gaaddisni mu'uminaa Guyyaa Qiyaamaa sadaqaa isaati.” — (Tirmizii)
-                </div>
-                <div style={{ fontSize: "0.85rem", color: "#166534" }}>
-                  “በትንሣኤ ቀን የአማኝ ጥላው ምጽዋቱ (ሰደቃው) ነው።” — (ቲርሚዚ)
-                </div>
-              </div>
-              <p style={{ margin: "0 0 12px 0", fontSize: "0.92rem", color: "#166534" }}>
-                Still want to earn the reward and support the Masjid &amp; future students?
-              </p>
-              <a
-                href="/?campaign=6"
-                style={{
-                  display: "inline-block",
-                  backgroundColor: "#15803d",
-                  color: "#ffffff",
-                  padding: "10px 18px",
-                  borderRadius: "8px",
-                  fontWeight: 600,
-                  textDecoration: "none",
-                }}
-              >
-                Donate to General Fund →
-              </a>
-            </div>
+              );
+            })()}
           )}
         </div>
       ) : (
