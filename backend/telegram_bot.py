@@ -10,7 +10,7 @@ BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
 API_URL = os.environ.get("SADAQAH_API_URL", "https://sadaqah-tracker-api.onrender.com/api/help-requests")
 OWNER_CHAT_ID = os.environ.get("OWNER_CHAT_ID", "2108947436")
 ADMIN_TOKEN = os.environ.get("ADMIN_TOKEN", "demo-admin-token-group4")
-WEBSITE_URL = os.environ.get("SADAQAH_WEBSITE_URL", "https://sadaqah-tracker.onrender.com")
+WEBSITE_URL = os.environ.get("SADAQAH_WEBSITE_URL", "https://sadaqah-tracker.onrender.com/?view=admin")
 
 if not BOT_TOKEN:
     raise SystemExit("Set TELEGRAM_BOT_TOKEN environment variable first.")

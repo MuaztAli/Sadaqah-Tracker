@@ -192,7 +192,7 @@ const translations: Record<
 };
 
 export default function App() {
-  const [view, setView] = useState<"home" | "donor" | "admin">(() => new URLSearchParams(window.location.search).has("campaign") ? "donor" : "home");
+  const [view, setView] = useState<"home" | "donor" | "admin">(() => { const p = new URLSearchParams(window.location.search); if (p.get("view") === "admin") return "admin"; if (p.has("campaign") || p.get("view") === "donor") return "donor"; return "home"; });
   const [language, setLanguage] = useState<Language>("EN");
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
