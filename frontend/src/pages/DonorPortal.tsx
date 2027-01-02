@@ -371,13 +371,58 @@ export const DonorPortal: React.FC<DonorPortalProps> = () => {
               style={{
                 backgroundColor: "#f0fdf4",
                 border: "1px solid #bbf7d0",
-                color: "#D97706",
-                padding: "14px 18px",
-                borderRadius: "10px",
-                fontWeight: 600,
+                color: "#14532d",
+                padding: "18px 20px",
+                borderRadius: "12px",
+                lineHeight: 1.6,
               }}
             >
-              This campaign has reached its goal and is no longer accepting pledges.
+              <div style={{ fontWeight: 700, fontSize: "1.02rem", marginBottom: "8px", color: "#15803d" }}>
+                Alhamdulillah! Goal Reached (Auto-Closed)
+              </div>
+              <p style={{ margin: "0 0 10px 0", fontSize: "0.95rem" }}>
+                This campaign has reached its goal and is no longer accepting pledges to keep accounting accurate.
+              </p>
+              <div
+                style={{
+                  backgroundColor: "#ffffff",
+                  border: "1px solid #dcfce7",
+                  borderRadius: "10px",
+                  padding: "12px 14px",
+                  margin: "12px 0",
+                  textAlign: "center",
+                }}
+              >
+                <div style={{ fontSize: "1.08rem", fontWeight: 700, color: "#14532d", marginBottom: "6px", direction: "rtl" }}>
+                  «ظِلُّ الْمُؤْمِنِ يَوْمَ الْقِيَامَةِ صَدَقَتُهُ»
+                </div>
+                <div style={{ fontSize: "0.88rem", color: "#166534", fontStyle: "italic", marginBottom: "4px" }}>
+                  “The believer’s shade on the Day of Resurrection will be their charity.” — (Tirmidhi)
+                </div>
+                <div style={{ fontSize: "0.85rem", color: "#166534", marginBottom: "2px" }}>
+                  “Gaaddisni mu'uminaa Guyyaa Qiyaamaa sadaqaa isaati.” — (Tirmizii)
+                </div>
+                <div style={{ fontSize: "0.85rem", color: "#166534" }}>
+                  “በትንሣኤ ቀን የአማኝ ጥላው ምጽዋቱ (ሰደቃው) ነው።” — (ቲርሚዚ)
+                </div>
+              </div>
+              <p style={{ margin: "0 0 12px 0", fontSize: "0.92rem", color: "#166534" }}>
+                Still want to earn the reward and support the Masjid &amp; future students?
+              </p>
+              <a
+                href="/?campaign=6"
+                style={{
+                  display: "inline-block",
+                  backgroundColor: "#15803d",
+                  color: "#ffffff",
+                  padding: "10px 18px",
+                  borderRadius: "8px",
+                  fontWeight: 600,
+                  textDecoration: "none",
+                }}
+              >
+                Donate to General Fund →
+              </a>
             </div>
           )}
         </div>
