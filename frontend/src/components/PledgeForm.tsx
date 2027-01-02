@@ -14,7 +14,7 @@ export function PledgeForm({ campaign, onSuccess, language = "en" }: PledgeFormP
     amount: pledgeLang === "om" ? "Hanga (ETB)" : pledgeLang === "am" ? "መጠን (ብር)" : "Amount (ETB)",
     reference: pledgeLang === "om" ? "Lakkoofsa Referensii" : pledgeLang === "am" ? "የግብይት ማጣቀሻ ቁጥር" : "Transaction Reference",
     receipt: pledgeLang === "om" ? "Nagahee (Receipt) Ol-kaa'i" : pledgeLang === "am" ? "ደረሰኝ ይጫኑ" : "Receipt Upload",
-    anonymous: pledgeLang === "om" ? "Arjooma koo dhokataa godhi" : pledgeLang === "am" ? "ልገሳዬ ስም-አልባ ይሁን" : "{tPledge.anonymous}",
+    anonymous: pledgeLang === "om" ? "Arjooma koo dhokataa godhi" : pledgeLang === "am" ? "ልገሳዬ ስም-አልባ ይሁን" : "Keep my donation anonymous",
     submit: pledgeLang === "om" ? "Waadaa Ergi" : pledgeLang === "am" ? "ቃል ኪዳኑን ላክ" : "Submit Pledge",
   };
 
