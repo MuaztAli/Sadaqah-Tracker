@@ -235,7 +235,7 @@ def main():
                         }
                         req_id = None
                         if isinstance(saved_req, dict):
-                            req_id = saved_req.get("id") or (saved_req.get("request") or {}).get("id")
+                            req_id = saved_req.get("id") or (saved_req.get("help_request") or {}).get("id") or (saved_req.get("request") or {}).get("id")
                         if req_id:
                             payload["reply_markup"] = {
                                 "inline_keyboard": [[
