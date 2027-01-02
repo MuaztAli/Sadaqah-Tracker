@@ -3,11 +3,12 @@ import type { Campaign } from "../types/api";
 import { submitPledge } from "../services/api";
 
 interface PledgeFormProps {
+  language?: string;
   campaign: Campaign;
   onSuccess?: () => void;
 }
 
-export function PledgeForm({ campaign, onSuccess }: PledgeFormProps) {
+export function PledgeForm({ campaign, onSuccess, language = "en" }: PledgeFormProps) {
   const pledgeLang = (typeof language === "string" ? language : "en").toLowerCase();
   const tPledge = {
     amount: pledgeLang === "om" ? "Hanga (ETB)" : pledgeLang === "am" ? "መጠን (ብር)" : "Amount (ETB)",
