@@ -115,6 +115,33 @@ def main():
                     })
                     continue
 
+                reply_to = msg.get("reply_to_message") or {}
+                reply_text = reply_to.get("text") or ""
+                is_reply_to_committee = reply_text.startswith((
+                    "💬 Reply from Verification Committee:",
+                    "✅ Assalamu Alaikum!",
+                    "❌ Assalamu Alaikum.",
+                ))
+
+                if is_reply_to_committee:
+                    if OWNER_CHAT_ID:
+                        try:
+                            tg_call("sendMessage", {
+                                "chat_id": OWNER_CHAT_ID,
+                                "text": (
+                                    f"💬 Reply from {contact}\n"
+                                    f"Sender ID: {chat_id}\n\n"
+                                    f"{text}"
+                                ),
+                            })
+                        except Exception as notify_err:
+                            print("Failed to forward reply to owner:", notify_err)
+                    tg_call("sendMessage", {
+                        "chat_id": chat_id,
+                        "text": "✅ Your reply has been sent privately to the verification committee.",
+                    })
+                    continue
+
                 lower = text.lower()
                 category = "medical" if "med" in lower else "tuition" if "tuition" in lower or "school" in lower else "food" if "food" in lower or "iftar" in lower else "emergency"
                 try:
